@@ -1,0 +1,124 @@
+---
+# Folha principal: tema Minimal Mistakes com as cores e a fonte do próprio aplicativo Toonix
+# (client/theme.css: papel e carvão, acento roxo padrão, Barlow).
+search: false
+---
+
+@charset "utf-8";
+
+/* Barlow (SIL OFL 1.1, licença em assets/fonts/OFL-Barlow.txt): a mesma fonte da interface do Toonix */
+@font-face { font-family: "Barlow"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/Barlow-400.woff2") format("woff2"); }
+@font-face { font-family: "Barlow"; font-style: normal; font-weight: 600; font-display: swap; src: url("../fonts/Barlow-600.woff2") format("woff2"); }
+@font-face { font-family: "Barlow"; font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/Barlow-700.woff2") format("woff2"); }
+
+/* Tokens do app */
+$tx-ink: #1d1c1a;
+$tx-muted: #66625b;
+$tx-line: #dcd7ce;
+$tx-desk: #ebe8e1;
+$tx-paper: #faf9f6;
+$tx-charcoal: #1b1a18;
+$tx-charcoal-soft: #232220;
+$tx-accent: #8b5cf6;
+$tx-accent-strong: #692cf3;
+$tx-accent-ink: #4a0cd6;
+$tx-accent-on: #0a0514;
+$tx-accent-on-dark: #a986f8;
+
+$sans-serif: "Barlow", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Noto Sans", "DejaVu Sans", Arial, sans-serif;
+$global-font-family: $sans-serif;
+$header-font-family: $sans-serif;
+$text-color: $tx-ink;
+$muted-text-color: $tx-muted;
+$background-color: $tx-paper;
+$border-color: $tx-line;
+$primary-color: $tx-accent-strong;
+$link-color: $tx-accent-ink;
+$link-color-hover: $tx-accent-strong;
+$link-color-visited: $tx-accent-ink;
+$masthead-link-color: $tx-ink;
+$masthead-link-color-hover: $tx-accent-ink;
+$footer-background-color: $tx-desk;
+$code-background-color: #f1eee8;
+$border-radius: 8px;
+
+@import "minimal-mistakes/skins/{{ site.minimal_mistakes_skin | default: 'default' }}";
+@import "minimal-mistakes";
+
+/* ---------- Ajustes gerais ---------- */
+body { font-variant-numeric: tabular-nums; }
+h1, h2, h3, h4 { letter-spacing: -0.01em; }
+.masthead { border-bottom: 1px solid $tx-line; background: $tx-paper; }
+.site-logo img { width: 2.25rem; height: 2.25rem; max-height: none; }  /* o SVG só tem viewBox: tamanho explícito */
+.site-logo { margin-right: .6rem; }
+.site-subtitle { text-transform: none; letter-spacing: 0; font-weight: 400; color: $tx-muted; }
+.site-title { font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.greedy-nav { background: $tx-paper; }
+.greedy-nav a { font-weight: 600; }
+.page__footer { color: $tx-muted; border-top: 1px solid $tx-line; }
+.page__footer a { color: $tx-ink; }
+a:focus-visible, button:focus-visible, .btn:focus-visible { outline: 2px solid $tx-accent; outline-offset: 2px; }
+.notice--info { border-left-color: $tx-accent; }
+
+.btn--primary { background: $tx-accent; color: $tx-accent-on; border: 0; font-weight: 700; }
+.btn--primary:hover, .btn--primary:focus { background: darken($tx-accent, 6%); color: $tx-accent-on; }
+.btn--ghost { background: transparent; color: inherit; border: 1px solid currentColor; font-weight: 600; }
+
+/* ---------- Página inicial ---------- */
+.tx-hero {
+  background: $tx-charcoal; color: #ece8e1;
+  padding: 3.5rem 1.5rem 0; margin: 0 0 3rem; border-radius: 0 0 16px 16px; overflow: hidden;
+  .tx-hero__inner { max-width: 1100px; margin: 0 auto; text-align: center; }
+  .tx-hero__mark { width: 72px; height: 72px; }
+  h1 { color: #fff; font-size: 2.6rem; line-height: 1.1; margin: 1rem 0 .75rem; }
+  p.tx-hero__lead { color: #cfcac1; font-size: 1.15rem; max-width: 46rem; margin: 0 auto 1.5rem; }
+  .tx-hero__actions { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: center; margin-bottom: .75rem; }
+  .tx-hero__actions .btn { font-size: 1rem; padding: .7rem 1.25rem; }
+  .tx-hero__meta { color: #a39e95; font-size: .85rem; margin-bottom: 2.5rem; }
+  .tx-hero__meta a { color: $tx-accent-on-dark; }
+  .tx-hero__shot { display: block; max-width: 1100px; margin: 0 auto; border-radius: 10px 10px 0 0;
+    box-shadow: 0 -2px 0 rgba(255,255,255,.06), 0 18px 48px rgba(0,0,0,.5); width: 100%; height: auto; }
+}
+@media (max-width: 600px) { .tx-hero h1 { font-size: 1.9rem; } .tx-hero { padding-top: 2.5rem; } }
+
+.tx-section { max-width: 1100px; margin: 0 auto 3.5rem; padding: 0 1rem; }
+.tx-section > h2 { border: 0; font-size: 1.6rem; margin-bottom: .5rem; }
+.tx-section > p.tx-lead { color: $tx-muted; max-width: 44rem; margin-top: 0; }
+
+.tx-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.tx-card { background: #fff; border: 1px solid $tx-line; border-radius: 10px; padding: 1.1rem 1.2rem; }
+.tx-card h3 { margin: 0 0 .35rem; font-size: 1.05rem; }
+.tx-card p { margin: 0; font-size: .92rem; color: $tx-muted; }
+
+.tx-split { display: grid; gap: 2rem; align-items: center; grid-template-columns: 1fr 1.4fr; margin-bottom: 3rem; }
+.tx-split--rev { grid-template-columns: 1.4fr 1fr; }
+.tx-split--rev .tx-split__text { order: 2; }
+.tx-split h3 { margin-top: 0; font-size: 1.35rem; }
+.tx-split p, .tx-split li { color: $tx-muted; font-size: .98rem; }
+@media (max-width: 800px) {
+  .tx-split, .tx-split--rev { grid-template-columns: 1fr; }
+  .tx-split--rev .tx-split__text { order: 0; }
+}
+.tx-shot { margin: 0; }
+.tx-shot img { width: 100%; height: auto; border-radius: 10px; border: 1px solid $tx-line; box-shadow: 0 8px 24px rgba(20,22,18,.12); }
+.tx-shot figcaption { font-size: .8rem; color: $tx-muted; margin-top: .4rem; }
+
+.tx-steps { counter-reset: step; list-style: none; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.tx-steps li { counter-increment: step; background: $tx-desk; border-radius: 10px; padding: 1rem 1.1rem; font-size: .95rem; }
+.tx-steps li::before { content: counter(step); display: inline-flex; align-items: center; justify-content: center;
+  width: 1.7rem; height: 1.7rem; border-radius: 50%; background: $tx-accent; color: $tx-accent-on; font-weight: 700; margin-right: .5rem; }
+
+.tx-band { background: $tx-desk; border-radius: 12px; padding: 1.5rem; }
+.tx-note { font-size: .85rem; color: $tx-muted; }
+
+/* ---------- Downloads ---------- */
+.tx-downloads { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin: 1rem 0 1.5rem; }
+.tx-dl { border: 1px solid $tx-line; border-radius: 10px; padding: 1.1rem 1.2rem; background: #fff; display: flex; flex-direction: column; gap: .4rem; }
+.tx-dl__os { font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: $tx-accent-ink; }
+.tx-dl__name { font-size: 1.1rem; font-weight: 700; }
+.tx-dl__detail { font-size: .85rem; color: $tx-muted; }
+.tx-dl .btn { margin-top: auto; text-align: center; }
+.tx-dl.is-suggested { border-color: $tx-accent; box-shadow: 0 0 0 1px $tx-accent; }
+.tx-sha { font-size: .72rem; word-break: break-all; color: $tx-muted; }
+
+table.tx-table { display: table; width: 100%; font-size: .9rem; }

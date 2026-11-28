@@ -1,0 +1,59 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Local environments (created by setup_windows.bat / setup_linux.sh)
+.venv/
+.venv*/
+.env
+# Update signing key (packaging/sign_manifest.py --genkey): kept outside the repository, never committed
+update-private.key
+
+# Runtime data and logs
+data/
+logs/
+
+# Models are downloaded automatically by toonix.setup_models (too big for git)
+models/*.onnx
+models/*.download
+# Offline translation models (downloaded from Settings -> Translation)
+models/translate/
+
+# User-installed plugins (see docs/plugins.md); the built-in ones live in client/plugins/
+plugins/*
+!plugins/README.md
+
+# Local AI-assistant and editor files: never part of the program. No negation rule may re-include them.
+/.ia-memory/
+/CLAUDE.md
+/CLAUDE.local.md
+/AGENTS.md
+/.ai
+/.claude
+/.codex
+/.agents
+/docs/ai
+/graphify-out
+/.mcp.json
+/.graphifyignore
+/awesome-design-md-main/
+# Local test environments and backups
+/.tmp-toonix-*/
+/.toonix-backup/
+
+# Official website (site/): local Jekyll build output and gems
+/site/_site/
+/site/.jekyll-cache/
+/site/.jekyll-metadata
+/site/.bundle/
+/site/vendor/
+/site/Gemfile.lock
+
+# Packaged builds (packaging/build_windows.bat)
+dist/
+build/
+
+# Windows env vars left unexpanded by tools run with an empty environment (e.g. %SystemDrive%/ from a test)
+%*%/

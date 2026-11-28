@@ -1,0 +1,4 @@
+# Build-only tools (never shipped as app dependencies). Approved 2026-11-14 ("ferramenta de build").
+-r ../requirements.txt
+onnxruntime
+pyinstaller>=6.10

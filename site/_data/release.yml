@@ -1,0 +1,33 @@
+# Versão estável atual, conferida em toonix-labs/toonix-releases (release v0.1.1 e o manifesto
+# channels/latest-stable.json, que o próprio atualizador do Toonix lê). Ao publicar uma versão nova, atualize
+# estes valores com os da release (nome, tamanho em bytes e SHA-256 de cada arquivo).
+version: "0.1.1"
+date: "2026-11-21"
+notes: "Primeira versão distribuível com atualização automática assinada."
+release_url: "https://github.com/toonix-labs/toonix-releases/releases/tag/v0.1.1"
+all_releases_url: "https://github.com/toonix-labs/toonix-releases/releases"
+packages:
+  - id: windows
+    os: "Windows"
+    label: "Instalador para Windows"
+    detail: "Windows 10 e 11, 64 bits"
+    file: "Toonix-Setup-0.1.1.exe"
+    url: "https://github.com/toonix-labs/toonix-releases/releases/download/v0.1.1/Toonix-Setup-0.1.1.exe"
+    size: 142155734
+    sha256: "97864b4356bcd6ba5a4ebb662919eaadbd59cb688f96b8a5368845766a5b20d0"
+  - id: appimage
+    os: "Linux"
+    label: "AppImage para Linux"
+    detail: "x86_64, qualquer distribuição com glibc 2.35 ou mais nova"
+    file: "Toonix-0.1.1-x86_64.AppImage"
+    url: "https://github.com/toonix-labs/toonix-releases/releases/download/v0.1.1/Toonix-0.1.1-x86_64.AppImage"
+    size: 222640632
+    sha256: "320e745a77aadd043f601a663c373d166bbab6723c5dcc7f612f0633b4856126"
+  - id: deb
+    os: "Linux"
+    label: "Pacote .deb"
+    detail: "Ubuntu 22.04+, Debian 12+ e derivados (amd64)"
+    file: "toonix_0.1.1_amd64.deb"
+    url: "https://github.com/toonix-labs/toonix-releases/releases/download/v0.1.1/toonix_0.1.1_amd64.deb"
+    size: 187050304
+    sha256: "590ce3a15e5c720c56110ae9b7dc7afb5e3dfbfc5b0aea3b78ff13e96062b891"

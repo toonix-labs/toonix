@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Toonix
+GenericName=Webtoon and manga editor
+Comment=Clean, translate and letter webtoons and manga
+Exec=toonix
+Icon=toonix
+Terminal=false
+Categories=Graphics;
+StartupWMClass=Toonix

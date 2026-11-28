@@ -1,0 +1,26 @@
+# Core + API. ONNX Runtime is installed by the setup scripts:
+#   NVIDIA GPU found -> onnxruntime-gpu[cuda,cudnn]   (falls back to CPU automatically)
+#   otherwise        -> onnxruntime                   (CPU)
+# Manual install: pip install -r requirements.txt onnxruntime
+fastapi>=0.110
+uvicorn[standard]>=0.27
+python-multipart>=0.0.9
+numpy>=1.24
+psutil>=5.9
+pillow>=10            # server-side lettering (toonix/core/text_render.py); also pulled by rapidocr
+opencv-python-headless>=4.8
+# OCR of the original text (Translation plugin): PaddleOCR models in ONNX, shipped in the wheel
+rapidocr>=3.4
+# Offline translation (Argos / OPUS-MT models run with CTranslate2 on the CPU; no PyTorch, no CUDA)
+ctranslate2>=4.5,<5
+sentencepiece>=0.2,<0.3
+# API keys of the translation providers (BYOK): Windows uses its Credential Manager directly;
+# on Linux the OS keyring (Secret Service / KWallet) through keyring, else a private file in data/
+keyring>=24; sys_platform == "linux"
+# Own desktop window (no browser tab): WebView2 on Windows; on Linux it also needs GTK+WebKit2 (python3-gi,
+# gir1.2-webkit2-4.1) or Qt from the system - without them Toonix opens in the browser instead
+pywebview>=5
+# Signed updates: Ed25519 verification of the update manifest (toonix/update.py)
+cryptography==50.0.2
+# QR code of the phone pairing link (toonix/api/mobile.py); pure Python, no dependencies
+segno>=1.6

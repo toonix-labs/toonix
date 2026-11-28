@@ -1,0 +1,19 @@
+{
+  "id": "page-notes",
+  "name": "Page notes",
+  "version": "1.0.0",
+  "entry": "index.js",
+  "icon": "✎",
+  "author": "Toonix example",
+  "toonix": ">=0.2",
+  "description": "Example plugin: write notes for each page of the chapter (stored in this browser).",
+  "permissions": [
+    "chapter:read",
+    "cleaner:read",
+    "storage"
+  ],
+  "scopes": [
+    "app",
+    "settings"
+  ]
+}

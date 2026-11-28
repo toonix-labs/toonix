@@ -1,0 +1,28 @@
+{%- comment -%}
+  Cartões de download da versão estável (dados em _data/release.yml). Só arquivos que existem na release oficial.
+  Parâmetro opcional: include.hashes=true mostra o SHA-256 de cada arquivo.
+{%- endcomment -%}
+{%- assign rel = site.data.release -%}
+<div class="tx-downloads">
+  {%- for p in rel.packages %}
+  <div class="tx-dl" data-os="{{ p.id }}">
+    <span class="tx-dl__os">{{ p.os }}</span>
+    <span class="tx-dl__name">{{ p.label }}</span>
+    <span class="tx-dl__detail">{{ p.detail }}</span>
+    <span class="tx-dl__detail"><code>{{ p.file }}</code> · {{ p.size | divided_by: 1048576 }} MB</span>
+    {%- if include.hashes %}
+    <span class="tx-sha">SHA-256: <code>{{ p.sha256 }}</code></span>
+    {%- endif %}
+    <a class="btn btn--primary" href="{{ p.url }}" rel="noopener">Baixar {{ p.file | split: '.' | last | prepend: '.' }}</a>
+  </div>
+  {%- endfor %}
+</div>
+<script>
+  /* Destaca o pacote do sistema do visitante. Sem JavaScript, todos aparecem iguais. */
+  (function () {
+    var ua = navigator.userAgent || "";
+    var id = /Windows/i.test(ua) ? "windows" : (/Linux/i.test(ua) && !/Android/i.test(ua)) ? "appimage" : "";
+    var card = id && document.querySelector('.tx-dl[data-os="' + id + '"]');
+    if (card) card.classList.add("is-suggested");
+  })();
+</script>

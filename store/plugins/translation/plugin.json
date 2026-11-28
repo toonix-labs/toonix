@@ -1,0 +1,228 @@
+{
+  "id": "translation",
+  "name": "Translation",
+  "version": "1.19.9",
+  "entry": "index.js",
+  "icon": "文",
+  "author": "Toonix",
+  "publisher": "toonix-official",
+  "toonix": ">=0.2",
+  "description": "Regions of the shared scanner (speech, thought, narration, free text): OCR, automatic translation (offline Argos/OPUS-MT or online) and cleaning per balloon, typesetting with manga fonts, auto-placement in the balloons, scripts and Read Chapter.",
+  "permissions": [
+    "storage",
+    "canvas:read",
+    "limpador:access",
+    "pages:write",
+    "ocr",
+    "ai:detect",
+    "app:navigate"
+  ],
+  "scopes": [
+    "app"
+  ],
+  "tools": [
+    {
+      "id": "translate-chapter",
+      "name": "Translate chapter",
+      "uses": [
+        {
+          "where": "translation",
+          "category": "regions",
+          "text": "Translate EVERY page of the chapter (skips pages already done) and place the text; shows progress and can be stopped"
+        }
+      ]
+    },
+    {
+      "id": "retranslate-chapter",
+      "name": "Retranslate chapter",
+      "uses": [
+        {
+          "where": "translation",
+          "category": "regions",
+          "text": "Translate every page again with the language and engine selected now. Original text is kept."
+        }
+      ]
+    },
+    {
+      "id": "translate-page",
+      "name": "Translate page",
+      "uses": [
+        {
+          "where": "translation",
+          "category": "regions",
+          "text": "Read every region of the page in view (OCR), translate it and place it in its balloon"
+        }
+      ]
+    },
+    {
+      "id": "sync-cleaner",
+      "name": "⇅ Sync cleaner",
+      "uses": [
+        {
+          "where": "translation",
+          "category": "regions",
+          "text": "Side by side: the cleaner shows the same page and place as this pane, and the other way round. Off: move each pane on its own."
+        }
+      ]
+    },
+    {
+      "id": "show-regions",
+      "name": "Regions",
+      "uses": [
+        {
+          "where": "translation",
+          "category": "regions",
+          "text": "Show the regions on the page"
+        }
+      ]
+    },
+    {
+      "id": "edit-boxes",
+      "name": "Edit boxes",
+      "uses": [
+        {
+          "where": "translation",
+          "category": "regions",
+          "text": "Move, resize or delete the boxes on the page"
+        }
+      ]
+    },
+    {
+      "id": "add-region",
+      "name": "+ Region",
+      "uses": [
+        {
+          "where": "translation",
+          "category": "regions",
+          "text": "Drag on the page to add a region"
+        }
+      ]
+    },
+    {
+      "id": "previous-region",
+      "name": "Previous region",
+      "uses": [
+        {
+          "where": "translation",
+          "category": "regions",
+          "key": "[",
+          "text": "Previous region ( [ )"
+        }
+      ]
+    },
+    {
+      "id": "next-region",
+      "name": "Next region",
+      "uses": [
+        {
+          "where": "translation",
+          "category": "regions",
+          "key": "]",
+          "text": "Next region ( ] )"
+        }
+      ]
+    },
+    {
+      "id": "previous-page",
+      "name": "Previous page",
+      "uses": [
+        {
+          "where": "translation",
+          "category": "regions",
+          "key": "Alt+[",
+          "text": "Previous page ( Alt+[ )"
+        }
+      ]
+    },
+    {
+      "id": "next-page",
+      "name": "Next page",
+      "uses": [
+        {
+          "where": "translation",
+          "category": "regions",
+          "key": "Alt+]",
+          "text": "Next page ( Alt+] )"
+        }
+      ]
+    },
+    {
+      "id": "place-on-page",
+      "name": "Place on page",
+      "uses": [
+        {
+          "where": "translation",
+          "category": "text",
+          "text": "Put the translations in their balloons as text boxes"
+        }
+      ]
+    },
+    {
+      "id": "load-script",
+      "name": "Load script…",
+      "uses": [
+        {
+          "where": "translation",
+          "category": "text",
+          "text": "Load a translation script (.txt)"
+        }
+      ]
+    },
+    {
+      "id": "delete-box",
+      "name": "Delete box",
+      "uses": [
+        {
+          "where": "translation",
+          "category": "text",
+          "key": "Del / Backspace",
+          "text": "Delete this text box (Del)"
+        }
+      ]
+    },
+    {
+      "id": "apply-text",
+      "name": "Apply text to pages",
+      "uses": [
+        {
+          "where": "translation",
+          "category": "text",
+          "text": "Save the text into the chapter pages (and the ZIP)"
+        }
+      ]
+    },
+    {
+      "id": "read-chapter",
+      "name": "Read Chapter",
+      "uses": [
+        {
+          "where": "translation",
+          "category": "navigation",
+          "text": "Read the translated chapter as the reader will see it (no editing outlines)"
+        }
+      ]
+    },
+    {
+      "id": "download-page",
+      "name": "Download page",
+      "uses": [
+        {
+          "where": "translation",
+          "category": "navigation",
+          "text": "Save the page in view (cleaned + your text) as a PNG on this computer"
+        }
+      ]
+    },
+    {
+      "id": "download-all",
+      "name": "Download all",
+      "uses": [
+        {
+          "where": "translation",
+          "category": "navigation",
+          "text": "Save every finished page in one ZIP"
+        }
+      ]
+    }
+  ]
+}

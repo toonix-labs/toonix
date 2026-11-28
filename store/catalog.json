@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "publishers": {
+    "toonix-official": {
+      "name": "Toonix",
+      "official": true,
+      "plugins": [
+        "translation"
+      ]
+    }
+  },
+  "plugins": [
+    {
+      "id": "translation",
+      "name": "Translation",
+      "version": "1.19.9",
+      "icon": "文",
+      "publisher": "toonix-official",
+      "source": "package",
+      "summary": "OCR + automatic translation, then letter the chapter.",
+      "description": "Run OCR and get the text already translated (Portuguese by default) placed in the balloons; review and fix any line. Or load or type a translation, place it automatically in the detected balloons, letter it with manga/comic fonts, read the original text with OCR next to the image, and check the result with Read Chapter.",
+      "features": [
+        "Regions editor: one scan for cleaning and translation",
+        "OCR + automatic translation",
+        "Offline translation (Argos / OPUS-MT)",
+        "OCR side by side",
+        "Text editor with manga fonts",
+        "Script auto-placement",
+        "Read Chapter"
+      ],
+      "permissions": [
+        "storage",
+        "canvas:read",
+        "limpador:access",
+        "pages:write",
+        "ocr",
+        "ai:detect",
+        "app:navigate"
+      ],
+      "package": "packages/translation-1.19.9.zip",
+      "sha256": "b46b17e77c236909d3bcee14cd3475f5446ad4010b94434209f2b0dcd5d0e3b2"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+main:
+  - title: "Download"
+    url: /download/
+  - title: "Documentação"
+    url: /docs/
+  - title: "Novidades"
+    url: /changelog/
+  - title: "Sobre"
+    url: /sobre/
+
+docs:
+  - title: "Começar"
+    children:
+      - title: "Visão geral"
+        url: /docs/
+      - title: "Instalação"
+        url: /docs/instalacao/
+      - title: "Primeiros passos"
+        url: /docs/primeiros-passos/
+  - title: "Usar o Toonix"
+    children:
+      - title: "Projetos"
+        url: /docs/projetos/
+      - title: "Tradução e letreiramento"
+        url: /docs/traducao/
+      - title: "Ferramentas e atalhos"
+        url: /docs/ferramentas/
+  - title: "Ajuda"
+    children:
+      - title: "Solução de problemas"
+        url: /docs/problemas/
+      - title: "Perguntas frequentes"
+        url: /docs/faq/

@@ -1,0 +1,50 @@
+# Toonix CI: the test suite on Windows and Linux for every push and pull request (Fase M9).
+# No secrets are used here. The AI models are not downloaded: the tests use fakes.
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: ${{ matrix.os }} / Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+        python: ["3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            tests/requirements-dev.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r tests/requirements-dev.txt onnxruntime
+
+      - name: Imports and start-up
+        run: python -c "from fastapi.testclient import TestClient; from toonix.api.app import create_app; from toonix.config import Settings; import tempfile, pathlib; t = pathlib.Path(tempfile.mkdtemp()); c = TestClient(create_app(Settings(data_dir=t / 'data', log_dir=t / 'logs')), base_url='http://127.0.0.1'); r = c.get('/api/health'); print(r.json()); assert r.json()['status'] == 'ok'"
+
+      - name: Store packages match their sources
+        run: python -m toonix.store.build --check
+
+      - name: Test suite
+        run: python -m pytest -q

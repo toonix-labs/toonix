@@ -1,0 +1,77 @@
+# Site oficial do Toonix (GitHub Pages + Jekyll + tema Minimal Mistakes).
+# Publicado pelo workflow .github/workflows/pages.yml a partir desta pasta (site/).
+# Endereço esperado sem domínio próprio: https://toonix-labs.github.io/toonix/
+
+remote_theme: "mmistakes/minimal-mistakes@4.28.1"
+minimal_mistakes_skin: "default"
+
+locale: "pt-BR"
+lang: "pt-BR"
+title: "Toonix"
+title_separator: "·"
+subtitle: "Limpeza e tradução de webtoons no seu computador"
+name: "Toonix Labs"
+description: >-
+  Toonix é um aplicativo para computador que limpa o texto dos balões de webtoons e mangás com IA local,
+  traduz e coloca o texto de volta nas páginas. O processamento acontece no seu computador.
+url: "https://toonix-labs.github.io"
+baseurl: "/toonix"
+repository: "toonix-labs/toonix"
+logo: "/assets/images/logo.svg"
+og_image: "/assets/images/og-image.png"
+masthead_title: "Toonix"
+search: false
+breadcrumbs: false
+atom_feed:
+  hide: true   # o site não tem blog: sem link para feed.xml
+words_per_minute: 200
+
+# Links do rodapé (só canais públicos oficiais)
+footer:
+  links:
+    - label: "Código-fonte"
+      icon: "fab fa-fw fa-github"
+      url: "https://github.com/toonix-labs/toonix"
+    - label: "Versões"
+      icon: "fas fa-fw fa-download"
+      url: "https://github.com/toonix-labs/toonix-releases/releases"
+
+markdown: kramdown
+kramdown:
+  input: GFM
+  hard_wrap: false
+  auto_ids: true
+  toc_levels: 2..3
+
+plugins:
+  - jekyll-remote-theme
+  - jekyll-include-cache
+  - jekyll-sitemap
+
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - README.md
+  - vendor
+  - .bundle
+  - .jekyll-cache
+
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: single
+      author_profile: false
+      read_time: false
+      share: false
+      comments: false
+      related: false
+      show_date: false
+  - scope:
+      path: "docs"
+    values:
+      sidebar:
+        nav: "docs"
+      toc: true
+      toc_label: "Nesta página"
+      toc_sticky: true

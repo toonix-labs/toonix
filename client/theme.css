@@ -1,0 +1,196 @@
+/* Toonix theme tokens (E1, 2026-11-21).
+   One place for the visual values. Semantic tokens (--color-*, --space-*, --radius-*, --font-*) are the names new
+   code should use; the original names (--ink, --paper, --panel, ...) stay as aliases so every module and plugin that
+   reads them keeps working. Values are exactly the ones index.html used before E1: no visual change.
+   Dark theme: html[data-theme="dark"], set before first paint by the inline script in index.html.
+   Theme colour (accent): the five palettes at the end of this file. */
+
+/* Interface font (G1a 2026-11-24: one family, Barlow; was Barlow + Barlow Semi Condensed + IBM Plex Mono in D2),
+   bundled for offline use: fonts/ui/ with its OFL licence. Latin subset only (covers PT/EN); any other character falls
+   back to the system font in the stack below. font-display: swap, so text never waits for a font. */
+@font-face { font-family: "Barlow"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/ui/Barlow-400.woff2") format("woff2"); }
+@font-face { font-family: "Barlow"; font-style: normal; font-weight: 500; font-display: swap; src: url("fonts/ui/Barlow-500.woff2") format("woff2"); }
+@font-face { font-family: "Barlow"; font-style: normal; font-weight: 600; font-display: swap; src: url("fonts/ui/Barlow-600.woff2") format("woff2"); }
+@font-face { font-family: "Barlow"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/ui/Barlow-700.woff2") format("woff2"); }
+
+:root {
+  /* Color roles: light theme */
+  /* G1a (2026-11-24): one warm neutral base for every theme colour, ink on paper (light) and charcoal (dark); the
+     theme colour only marks the main action and the active state. Was: neutrals tinted per palette (D3). */
+  --color-text: #1d1c1a;
+  --color-text-muted: #66625b;          /* 5.1:1 on the desk, 5.7:1 on panels */
+  --color-border: #dcd7ce;
+  --color-bg: #ebe8e1;                  /* the desk (stage) under the page */
+  --color-surface: #faf9f6;             /* panels and bars: paper */
+  --color-inverse-bg: #1b1a18;          /* dark chrome used in both themes */
+  --color-inverse-bg-soft: #232220;
+  /* Semantic palette (docs/DESIGN.md 2.5): states never use the theme colour. Text/icon colour per theme. */
+  --color-neutral: #5f6459;             /* pending, off */
+  --color-info: #3d5f7a;                /* processing, information */
+  --color-success: #4e9b69;             /* positive states: borders and dots */
+  --color-success-text: #2a6f43;        /* positive-state text (clean, translated, reviewed, OK, allowed); G1a: darker for 4.5:1 on paper */
+  --color-warning: #8a5a00;             /* needs review, attention */
+  --color-danger: #b3261e;              /* failed, error (text/icon). D3: was the coral fill, now --color-danger-fill */
+  --color-danger-fill: #ff745e;         /* coral: destructive confirmation button (E5); same in both themes */
+  --color-danger-fill-text: #2b0f09;    /* text on the coral fill */
+  --color-danger-text: var(--color-danger-fill-text);  /* old name (dialog.js): text on the coral fill */
+  /* Theme colour roles (docs/DESIGN.md 2.2). Components use these roles, never a hex. */
+  --color-accent-on: var(--color-accent-text);         /* text/icon on the accent fill */
+  --color-accent-pressed: var(--color-accent);         /* pressed: the base, plus an inner shadow in the component */
+  --color-accent-line: var(--color-accent-strong);     /* strokes: selection outline, guides (>= 3:1) */
+  --color-accent-ink: var(--color-accent-muted);       /* theme colour as text: links, values, active labels (>= 4.5:1) */
+  --color-accent-50: var(--accent-50-light);           /* row hover */
+  --color-accent-100: var(--accent-100-light);         /* selected row */
+  --color-accent-200: var(--accent-200-light);         /* section band */
+  --color-accent-subtle: var(--accent-subtle-light);   /* secondary button fill: accent at 14% */
+  --color-accent-border: var(--color-accent-strong);   /* hover border, focus outline on controls */
+  --color-accent-control: var(--color-accent-strong);  /* native checkbox/radio/range accent */
+  --color-control-off: #7d786f;         /* unchecked box edge (G1b: >= 3:1 on panels and desk) */
+  --shadow-panel: 0 14px 40px rgba(16, 20, 13, .10);
+  /* Surfaces and structure (D4, docs/DESIGN.md 4, 6, 9): the desk (bg) is level 0, panels (surface + thin line) level 1.
+     The chrome roles are the top bar and the app's own bars: they follow the theme (light = a white panel). */
+  --color-surface-hover: var(--color-accent-50);       /* one step off a panel: row/button hover, current nav item */
+  --color-chrome-bg: var(--color-surface);
+  --color-chrome-text: var(--color-text);
+  --color-chrome-muted: var(--color-text-muted);
+  --color-chrome-border: var(--color-border);
+  --color-sheet-line: rgba(20, 22, 18, .14);           /* hairline around the page (the art never gets a radius) */
+  --shadow-float: 0 8px 24px rgba(20, 22, 18, .12);    /* level 2: menus, dialogs, floating palettes, toasts */
+  --shadow-sheet: 0 1px 1px rgba(20, 22, 18, .20), 0 6px 18px rgba(20, 22, 18, .10);   /* only the page */
+  --gutter: 8px;                                       /* the desk between regions, like the gutter between panels */
+
+  /* Typography (docs/DESIGN.md section 3): interface, titles, numbers/metadata/shortcuts. Each stack ends in fonts
+     present on Windows and Linux, so a font that fails to load still leaves a readable interface. */
+  --font-sans: "Barlow", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Noto Sans", "DejaVu Sans", Arial, sans-serif;
+  --font-display: var(--font-sans);    /* G1a: one family; the two names stay so modules and plugins keep working */
+  --font-mono: var(--font-sans);       /* numbers line up through tabular figures (html rule at the end) */
+  /* Type scale (docs/DESIGN.md 3.2). meta is the absolute minimum for text: nothing in the interface goes below it. */
+  --font-size-meta: 11px;      /* metadata, counters, badges, shortcuts */
+  --font-size-label: 12px;     /* control labels, buttons, tabs */
+  --font-size-body: 13px;      /* interface text, descriptions */
+  --font-size-section: 15px;   /* section and panel titles (display family) */
+  --font-size-title: 20px;     /* page titles (display family) */
+  --font-size-display: 32px;   /* empty states, at most once per screen */
+
+  /* Spacing scale (G1a): only these four steps; new and redesigned code uses nothing else */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+
+  /* Corner radius scale */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-pill: 99px;
+
+  /* Legacy names, kept as aliases (do not remove: modules and plugins read them) */
+  --ink: var(--color-text);
+  --muted: var(--color-text-muted);
+  --line: var(--color-border);
+  --paper: var(--color-bg);
+  --panel: var(--color-surface);
+  --dark: var(--color-inverse-bg);
+  --dark-soft: var(--color-inverse-bg-soft);
+  --lime: var(--color-accent);
+  --lime-ink: var(--color-accent-text);
+  --coral: var(--color-danger-fill);
+  --green: var(--color-success);
+  --shadow: var(--shadow-panel);
+}
+
+html[data-theme="dark"] {
+  /* Color roles: dark theme (only what differs from light, as before E1) */
+  --color-text: #ece8e1;
+  --color-text-muted: #a39e95;
+  --color-border: #34322e;
+  --color-bg: #141312;                  /* charcoal desk */
+  --color-surface: #1f1e1c;
+  --shadow-panel: 0 14px 40px rgba(0,0,0,.45);
+  --color-sheet-line: rgba(0, 0, 0, .5);
+  --shadow-float: 0 8px 24px rgba(0, 0, 0, .45);
+  --shadow-sheet: 0 1px 1px rgba(0, 0, 0, .6), 0 6px 18px rgba(0, 0, 0, .35);
+  --color-neutral: #a7ab9f;
+  --color-info: #8fb4d1;
+  --color-success-text: #6cc28a;        /* positive-state text on dark surfaces (8:1) */
+  --color-warning: #e3b341;
+  --color-danger: #ff8a78;
+  /* Theme colour roles on dark surfaces: lighter ink and line, deeper washes, subtle at 22% */
+  --color-accent-line: var(--color-accent-on-dark);
+  --color-accent-ink: var(--color-accent-on-dark);
+  --color-accent-50: var(--accent-50-dark);
+  --color-accent-100: var(--accent-100-dark);
+  --color-accent-200: var(--accent-200-dark);
+  --color-accent-subtle: var(--accent-subtle-dark);
+}
+
+/* Theme colour (Settings -> Appearance -> Theme colour): exactly five palettes, purple by default.
+   <html data-accent> is set before first paint by the inline script in index.html (localStorage "toonix-settings"
+   .accentColor) and changed live by modules/accent.js; an unknown value falls back to purple (:root). The selectors
+   work on any element, so the Settings swatches show each palette straight from here (no colour list in JS). Each palette (D3, docs/DESIGN.md 2.2-2.4): the colour itself, a lighter hover, dark text on
+   it, stronger/darker shades for borders and text on light surfaces, a deep tint for dark surfaces, a soft tint (and its
+   border) for light selected surfaces, the focus ring, a translucent tint and the accent as text on dark surfaces
+   (accent-ink-dark: lighter for purple, blue and pink, so it keeps 4.5:1), the 50/100/200 washes and the 14%/22% subtle
+   fill for each theme (the neutrals are shared since G1a: see the roles at the top). The roles at the top of
+   this file pick the light or dark value. The focus ring is one solid colour per palette, chosen to keep 3:1 on white,
+   on the tinted pages and on the dark chrome that the top bar still uses in the light theme. */
+:root, [data-accent="purple"] {
+  --color-accent: #8b5cf6; --color-accent-hover: #a37ef8; --color-accent-text: #0a0514;
+  --color-accent-strong: #692cf3; --color-accent-muted: #4a0cd6; --color-accent-deep: #24183f;
+  --color-accent-soft: #f0ebfc; --color-accent-soft-border: #c9bce6;
+  --color-focus-ring: #8b5cf6;   /* solid, >= 3:1 on white, the tinted pages and the dark chrome */
+  --color-accent-on-dark: #a986f8;   /* accent-ink-dark: accent as text/icon on dark surfaces */
+  --color-accent-tint: rgba(139, 92, 246, .10);   /* translucent hover/selected tint */
+  --accent-50-light: #f8f5fe; --accent-100-light: #f1ebfe; --accent-200-light: #e5dbfd;
+  --accent-50-dark: #24222d; --accent-100-dark: #2e273f; --accent-200-dark: #392d55;
+  --accent-subtle-light: rgba(139, 92, 246, .14); --accent-subtle-dark: rgba(139, 92, 246, .22);
+}
+[data-accent="blue"] {
+  --color-accent: #3b82f6; --color-accent-hover: #5d98f8; --color-accent-text: #0c1a31;
+  --color-accent-strong: #0b63f3; --color-accent-muted: #084bb8; --color-accent-deep: #18273f;
+  --color-accent-soft: #ebf2fc; --color-accent-soft-border: #bccce6;
+  --color-focus-ring: #3b82f6;   /* solid, >= 3:1 on white, the tinted pages and the dark chrome */
+  --color-accent-on-dark: #5694f7;   /* accent-ink-dark: accent as text/icon on dark surfaces */
+  --color-accent-tint: rgba(59, 130, 246, .10);   /* translucent hover/selected tint */
+  --accent-50-light: #f3f8fe; --accent-100-light: #e7f0fe; --accent-200-light: #d4e4fd;
+  --accent-50-dark: #1c252d; --accent-100-dark: #1f2e3f; --accent-200-dark: #233855;
+  --accent-subtle-light: rgba(59, 130, 246, .14); --accent-subtle-dark: rgba(59, 130, 246, .22);
+}
+[data-accent="green"] {
+  --color-accent: #10b981; --color-accent-hover: #13da98; --color-accent-text: #0c3125;
+  --color-accent-strong: #0c8a60; --color-accent-muted: #075239; --color-accent-deep: #183f32;
+  --color-accent-soft: #ebfcf6; --color-accent-soft-border: #bce6d8;
+  --color-focus-ring: #0c8a60;   /* solid, >= 3:1 on white, the tinted pages and the dark chrome */
+  --color-accent-on-dark: #10b981;   /* accent-ink-dark: accent as text/icon on dark surfaces */
+  --color-accent-tint: rgba(16, 185, 129, .10);   /* translucent hover/selected tint */
+  --accent-50-light: #f1fbf7; --accent-100-light: #e2f7f0; --accent-200-light: #caf0e3;
+  --accent-50-dark: #182b22; --accent-100-dark: #17372a; --accent-200-dark: #164735;
+  --accent-subtle-light: rgba(16, 185, 129, .14); --accent-subtle-dark: rgba(16, 185, 129, .22);
+}
+[data-accent="orange"] {
+  --color-accent: #f97316; --color-accent-hover: #fa8839; --color-accent-text: #311b0c;
+  --color-accent-strong: #d65b06; --color-accent-muted: #9b4204; --color-accent-deep: #3f2818;
+  --color-accent-soft: #fcf2eb; --color-accent-soft-border: #e6cdbc;
+  --color-focus-ring: #d65b06;   /* solid, >= 3:1 on white, the tinted pages and the dark chrome */
+  --color-accent-on-dark: #f97316;   /* accent-ink-dark: accent as text/icon on dark surfaces */
+  --color-accent-tint: rgba(249, 115, 22, .10);   /* translucent hover/selected tint */
+  --accent-50-light: #fff7f1; --accent-100-light: #feeee3; --accent-200-light: #fee0cc;
+  --accent-50-dark: #2f2417; --accent-100-dark: #412b17; --accent-200-dark: #583417;
+  --accent-subtle-light: rgba(249, 115, 22, .14); --accent-subtle-dark: rgba(249, 115, 22, .22);
+}
+[data-accent="pink"] {
+  --color-accent: #ec4899; --color-accent-hover: #ef68ab; --color-accent-text: #310c1e;
+  --color-accent-strong: #e71a7f; --color-accent-muted: #b11261; --color-accent-deep: #3f182b;
+  --color-accent-soft: #fcebf3; --color-accent-soft-border: #e6bcd1;
+  --color-focus-ring: #e71a7f;   /* solid, >= 3:1 on white, the tinted pages and the dark chrome */
+  --color-accent-on-dark: #ee5ea5;   /* accent-ink-dark: accent as text/icon on dark surfaces */
+  --color-accent-tint: rgba(236, 72, 153, .10);   /* translucent hover/selected tint */
+  --accent-50-light: #fef4f9; --accent-100-light: #fde9f3; --accent-200-light: #fbd7e9;
+  --accent-50-dark: #2e2024; --accent-100-dark: #3f232e; --accent-200-dark: #54283b;
+  --accent-subtle-light: rgba(236, 72, 153, .14); --accent-subtle-dark: rgba(236, 72, 153, .22);
+}
+
+/* G1a: one family for every text, so numbers (counters, sizes, times, page numbers) use tabular figures to stay
+   aligned the way the monospace font kept them. */
+html { font-variant-numeric: tabular-nums; }

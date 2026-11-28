@@ -1,0 +1,2 @@
+{ "id": "slow-hide", "name": "Slow hide", "version": "1.0.0", "entry": "index.js", "icon": "S", "author": "test",
+  "toonix": ">=0.2", "description": "Test: hide() takes 3 s, like saving pending text.", "permissions": [], "scopes": ["app"] }

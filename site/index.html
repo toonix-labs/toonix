@@ -1,0 +1,119 @@
+---
+layout: splash
+title: "Toonix — limpeza e tradução de webtoons no seu computador"
+excerpt: "Aplicativo para computador que limpa o texto dos balões com IA local, traduz e coloca o texto de volta nas páginas."
+permalink: /
+---
+{%- assign rel = site.data.release -%}
+<section class="tx-hero" aria-labelledby="tx-hero-title">
+  <div class="tx-hero__inner">
+    <img class="tx-hero__mark" src="{{ '/assets/images/logo.svg' | relative_url }}" alt="" width="72" height="72">
+    <h1 id="tx-hero-title">Limpe e traduza webtoons no seu computador</h1>
+    <p class="tx-hero__lead">O Toonix é um aplicativo para computador que tira o texto dos balões com IA,
+      traduz e coloca o texto de volta nas páginas. Funciona com capítulos inteiros, de qualquer tamanho.
+      As páginas são processadas no seu computador.</p>
+    <div class="tx-hero__actions">
+      <a class="btn btn--primary" href="{{ '/download/' | relative_url }}">Baixar o Toonix {{ rel.version }}</a>
+      <a class="btn btn--ghost" href="{{ '/docs/' | relative_url }}">Ler a documentação</a>
+    </div>
+    <p class="tx-hero__meta">Windows 10/11 · Linux (AppImage e .deb) ·
+      <a href="https://github.com/toonix-labs/toonix">código-fonte no GitHub</a></p>
+    <img class="tx-hero__shot" src="{{ '/assets/images/screens/compare.webp' | relative_url }}" width="1440" height="900"
+      alt="Janela do Toonix mostrando um capítulo em comparação lado a lado: à esquerda a página original com texto nos balões, à direita a mesma página com os balões limpos.">
+  </div>
+</section>
+
+<section class="tx-section" aria-labelledby="tx-what">
+  <h2 id="tx-what">O que o Toonix faz</h2>
+  <p class="tx-lead">Um aplicativo de mesa: você instala, abre e trabalha. O limpador, os modelos de IA e os seus
+    projetos ficam no seu computador.</p>
+  <div class="tx-grid">
+    <div class="tx-card"><h3>Limpeza com IA local</h3><p>Encontra o texto dos balões de qualquer forma, cor ou degradê
+      e o remove sem apagar o balão. Também limpa onomatopeias e legendas desenhadas sobre a arte.</p></div>
+    <div class="tx-card"><h3>Capítulos de qualquer tamanho</h3><p>Escolha a pasta do capítulo: 10 ou 5.000 páginas,
+      processadas em ordem e com uso de memória limitado. Uma página com problema fica como a original e aparece no relatório.</p></div>
+    <div class="tx-card"><h3>Tradução e letreiramento</h3><p>O plugin oficial de Tradução lê os balões (OCR), traduz
+      offline ou com o provedor que você escolher e coloca o texto no balão, com fontes de quadrinhos.</p></div>
+    <div class="tx-card"><h3>Ferramentas de retoque</h3><p>Reparar (devolve os pixels originais), reconstrução e laço
+      por IA, cor da tinta e conta-gotas, com desfazer e refazer por página.</p></div>
+    <div class="tx-card"><h3>Projetos salvos automaticamente</h3><p>Cada capítulo vira um projeto salvo automaticamente, com
+      versões, duplicação e exportação em arquivo <code>.wcu</code>.</p></div>
+    <div class="tx-card"><h3>Exportação</h3><p>Baixe o capítulo em ZIP depois da revisão ou junte as páginas em tiras
+      longas (PNG sem perda ou JPG).</p></div>
+  </div>
+</section>
+
+<section class="tx-section" aria-labelledby="tx-how">
+  <h2 id="tx-how">Como funciona</h2>
+  <ol class="tx-steps">
+    <li>Crie um projeto e escolha a pasta do capítulo.</li>
+    <li>A IA limpa as páginas no seu computador, uma de cada vez.</li>
+    <li>Revise: compare original e limpa, corrija com as ferramentas.</li>
+    <li>Traduza com o plugin oficial e exporte o capítulo.</li>
+  </ol>
+</section>
+
+<section class="tx-section" aria-labelledby="tx-tour">
+  <h2 id="tx-tour">Por dentro do aplicativo</h2>
+  <div class="tx-split">
+    <div class="tx-split__text">
+      <h3>Tradução direto no balão</h3>
+      <p>O plugin de Tradução detecta os balões, lê o texto original e coloca a tradução no lugar, ajustada ao espaço
+        livre. Revise região por região ou o capítulo inteiro. O motor padrão (Argos Translate) roda offline, do inglês
+        para o português do Brasil.</p>
+      <p><a href="{{ '/docs/traducao/' | relative_url }}">Como traduzir um capítulo</a></p>
+    </div>
+    <figure class="tx-shot"><img src="{{ '/assets/images/screens/read.webp' | relative_url }}" width="1440" height="900" loading="lazy"
+      alt="Plugin de Tradução do Toonix com o balão de uma página já traduzido para o português."></figure>
+  </div>
+  <div class="tx-split tx-split--rev">
+    <div class="tx-split__text">
+      <h3>Seus projetos em um só lugar</h3>
+      <p>A galeria de Projetos guarda cada capítulo com miniatura, data da última edição e ações para continuar,
+        renomear, agrupar em série, duplicar e ver versões.</p>
+      <p><a href="{{ '/docs/projetos/' | relative_url }}">Trabalhar com projetos</a></p>
+    </div>
+    <figure class="tx-shot"><img src="{{ '/assets/images/screens/home.webp' | relative_url }}" width="1440" height="900" loading="lazy"
+      alt="Tela de Projetos do Toonix com um projeto de três páginas e os botões Continuar, Renomear, Série, Duplicar e Versões."></figure>
+  </div>
+  <div class="tx-split">
+    <div class="tx-split__text">
+      <h3>Tema claro e escuro</h3>
+      <p>A interface tem modo claro e escuro, alternados pelo botão da lua na barra superior.</p>
+    </div>
+    <figure class="tx-shot"><img src="{{ '/assets/images/screens/editor-dark.webp' | relative_url }}" width="1440" height="900" loading="lazy"
+      alt="Editor do Toonix no tema escuro com a página original e a limpa em comparação lado a lado e o painel de ferramentas do capítulo."></figure>
+  </div>
+  <div class="tx-split tx-split--rev">
+    <div class="tx-split__text">
+      <h3>Loja oficial de plugins</h3>
+      <p>A Loja traz apenas plugins de publicadores oficiais, com o pacote conferido (SHA-256) antes de instalar e as
+        permissões de cada plugin à vista.</p>
+      <p><a href="{{ '/docs/traducao/' | relative_url }}#instalar-o-plugin">Instalar o plugin de Tradução</a></p>
+    </div>
+    <figure class="tx-shot"><img src="{{ '/assets/images/screens/store.webp' | relative_url }}" width="1440" height="900" loading="lazy"
+      alt="Loja de plugins do Toonix com o cartão do plugin oficial Tradução, o que ele inclui e as permissões que pede."></figure>
+  </div>
+  <p class="tx-note">Capturas da interface atual do código-fonte, com páginas de exemplo desenhadas para este site.
+    A versão {{ rel.version }} pode ter pequenas diferenças visuais.</p>
+</section>
+
+<section class="tx-section" aria-labelledby="tx-local">
+  <div class="tx-band">
+    <h2 id="tx-local" style="margin-top:0">Processamento local</h2>
+    <p>A limpeza, o OCR e a tradução offline rodam no seu computador. Os modelos de IA são baixados uma vez, com a
+      soma SHA-256 conferida, e depois a limpeza funciona sem internet. Só usam a rede as opções que você escolher: a
+      tradução online ou um provedor de IA com a sua própria chave, que recebem apenas o texto a traduzir. O OCR com
+      IA, opcional e desligado por padrão, envia ao provedor só recortes das regiões que o OCR local leu mal.</p>
+  </div>
+</section>
+
+<section class="tx-section" aria-labelledby="tx-platforms">
+  <h2 id="tx-platforms">Baixe para o seu sistema</h2>
+  <p class="tx-lead">Versão estável {{ rel.version }}, publicada em {{ rel.date | date: "%d/%m/%Y" }}. Os arquivos vêm
+    do repositório oficial de versões. Depois de instalado, o Toonix verifica novas versões quando você pede e as
+    instala com assinatura conferida.</p>
+  {% include download-cards.html %}
+  <p class="tx-note">Não há pacote para macOS. Outras opções, requisitos e somas SHA-256 na
+    <a href="{{ '/download/' | relative_url }}">página de download</a>.</p>
+</section>
