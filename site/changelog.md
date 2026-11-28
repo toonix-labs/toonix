@@ -8,9 +8,24 @@ Esta página lista as versões publicadas no repositório oficial
 [toonix-labs/toonix-releases](https://github.com/toonix-labs/toonix-releases/releases). As notas completas de
 cada versão ficam na página da release.
 
+## 0.1.2 — 28/11/2026
+
+[Release v0.1.2](https://github.com/toonix-labs/toonix-releases/releases/tag/v0.1.2) · versão estável atual
+
+- Visual novo e mais limpo em todo o app: fundo neutro (papel no tema claro, carvão no escuro) com as 5 cores de
+  destaque, uma só fonte, barras e painéis mais enxutos.
+- Dicas ao passar o mouse (ou focar pelo teclado) em todos os botões.
+- Configurações → Dicionário de ferramentas: todas as ferramentas e atalhos, com busca.
+- Páginas cheias (Configurações, Loja, Tarefas, Projetos) com textos maiores; o tamanho da interface vale também
+  para elas.
+- Plugin de Tradução 1.19.9: botões de tradução reunidos no menu "Traduzir".
+- Quem tem a 0.1.1 recebe esta versão pelo próprio Toonix (**Configurações → Atualizações · celular → Atualizações → Verificar agora**).
+
+[Baixar a versão 0.1.2]({{ '/download/' | relative_url }}){: .btn .btn--primary}
+
 ## 0.1.1 — 21/11/2026
 
-[Release v0.1.1](https://github.com/toonix-labs/toonix-releases/releases/tag/v0.1.1) · versão estável atual
+[Release v0.1.1](https://github.com/toonix-labs/toonix-releases/releases/tag/v0.1.1)
 
 Primeira versão distribuível com atualização automática assinada.
 
@@ -20,4 +35,3 @@ Primeira versão distribuível com atualização automática assinada.
   Windows e no AppImage, o Toonix instala e reabre sozinho; no `.deb`, mostra o comando `apt`.
 - Instalações anteriores à 0.1.1 não recebem a atualização automática: instale esta versão à mão.
 
-[Baixar a versão 0.1.1]({{ '/download/' | relative_url }}){: .btn .btn--primary}
