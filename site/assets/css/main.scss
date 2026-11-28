@@ -132,7 +132,7 @@ a:focus-visible, button:focus-visible, .btn:focus-visible { outline: 2px solid $
   flex: none; display: inline-flex; align-items: center; justify-content: center;
   width: 2.1rem; height: 2.1rem; margin-left: .6rem; padding: 0; border: 1px solid $tx-line; border-radius: 50%;
   background: transparent; color: $tx-muted; cursor: pointer; transition: color .2s, border-color .2s, background-color .2s;
-  svg { fill: currentColor; }
+  svg { fill: currentColor; width: 1.15rem; height: 1.15rem; flex: none; }   /* tamanho fixo: o tema encolhia o ícone */
   &:hover { color: $tx-text; border-color: $tx-muted; }
   &[aria-pressed="true"] { color: $tx-link; border-color: rgba($tx-accent, .55); background: rgba($tx-accent, .14); }
 }
@@ -140,6 +140,9 @@ html[data-tx-sky="universe"] .layout--splash {
   .tx-universe-slot { display: block; height: clamp(96px, 19vw, 230px); max-width: 1000px; margin: -1.25rem auto .25rem; }
   .tx-hero__mark { display: none; }                      /* o nome em partículas ocupa o lugar do logo */
   .tx-hero { background: transparent; border-bottom-color: transparent; }
+  /* sombra escura e suave em volta das letras: as estrelas que passam atrás do texto não parecem pingos nele */
+  .tx-hero h1, .tx-hero p, .tx-section > h2, .tx-section > p.tx-lead {
+    text-shadow: 0 0 6px rgba(6, 6, 18, .95), 0 0 14px rgba(6, 6, 18, .8), 0 1px 2px rgba(6, 6, 18, .9); }
   .masthead { background: rgba(8, 8, 22, .55); border-bottom-color: rgba(255, 255, 255, .07);
     -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
   .greedy-nav { background: transparent; }
