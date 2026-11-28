@@ -93,7 +93,7 @@ export function createSettingsPage({ root, api, settings, performanceSelect, toa
     <div data-cat="performance">
     <section class="ap-section"><h3>Performance</h3>
       <div class="ap-row"><div><b>Processing speed</b><small>Applies to automatic balloon cleaning. Eco uses ~1/4 of the CPU,
-        Balanced is the default, Fast uses all cores but one.</small></div><select class="ap-select" data-perf></select></div>
+        Balanced is the default, Fast uses all cores but two.</small></div><select class="ap-select" data-perf></select></div>
       <div class="ap-row"><div><b>Free the AI models when idle</b><small>Unloads the detector, LaMa and OCR from RAM after this
         long without work. They reload automatically (a few seconds) the next time.</small></div><select class="ap-select" data-server="idle_unload_seconds"></select></div>
       <div class="ap-row"><div><b>AI models now</b><small data-mem>—</small></div><button type="button" class="ap-btn" data-free>Free memory now</button></div>

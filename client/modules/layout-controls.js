@@ -13,6 +13,9 @@ const CSS = `
 @media (max-width: 850px) { .layout { grid-template-columns: minmax(0, 1fr); } .panel-resizer { display: none; } }
 /* Interface size scales panels and toolbars only, so brush/pixel maths on the page stay exact. */
 .topbar, .sidebar, .stage-toolbar, .canvas-footer, .batch-review-toolbar, .reader-tools, .batch-panel, .progress-panel, .pa-bar { zoom: var(--ui-zoom, 1); }
+/* Full pages (Settings, Store, Tasks, Projects) follow the same interface size: their header and their content. */
+.ap-head, .ap-inner { zoom: var(--ui-zoom, 1); }
+@media (max-width: 700px) { .ap-head, .ap-inner { zoom: 1; } }   /* phone: a bigger size would push the page past the screen */
 .sidebar { position: relative; }
 .panel-resizer { position: absolute; top: 0; bottom: 0; width: 8px; z-index: 6; cursor: col-resize; touch-action: none; }
 .panel-resizer::after { content: ""; position: absolute; top: 0; bottom: 0; left: 3px; width: 2px; background: transparent; transition: background .15s ease; }

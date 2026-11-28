@@ -7,10 +7,10 @@ const CSS = `
 .app-page.open { display: grid; flex: 1; }
 .ap-head { display: flex; align-items: stretch; gap: 0; border-bottom: 1px solid var(--line); background: var(--panel); }
 .ap-head .ap-back { display: inline-flex; align-items: center; gap: 6px; padding: 0 16px; border: 0; border-right: 1px solid var(--line); background: transparent; color: var(--ink);
-  font-family: inherit; font-size: 12px; font-weight: 700; line-height: 1; cursor: pointer; }
+  font-family: inherit; font-size: 13px; font-weight: 700; line-height: 1; cursor: pointer; }
 .ap-head .ap-back:hover { background: var(--color-surface-hover); box-shadow: inset 0 -2px 0 var(--color-accent-line); }
 .ap-head h2 { margin: 0; padding: 0 16px; display: flex; align-items: center; font-family: var(--font-display); font-size: var(--font-size-title); font-weight: 600; line-height: 1.2; }   /* type-title (DESIGN.md 3.2) */
-.ap-head .ap-sub { display: flex; align-items: center; color: var(--muted); font-size: 11px; }
+.ap-head .ap-sub { display: flex; align-items: center; color: var(--muted); font-size: 12px; }
 .ap-head .ap-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; padding: 0 12px; }
 .ap-body { overflow-y: auto; min-height: 0; }
 .ap-inner { width: min(100% - 32px, 980px); margin: 0 auto; padding: 20px 0 40px; }
@@ -18,12 +18,13 @@ const CSS = `
 .ap-section { margin-bottom: 24px; }
 .ap-section > h3 { margin: 0; padding: 0 0 8px; border-bottom: 1px solid var(--line); font-family: var(--font-display); font-size: var(--font-size-section);
   font-weight: 600; line-height: 1.3; color: var(--ink); }   /* type-section (DESIGN.md 3.2) */
-.ap-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 12px 0;
-  border-bottom: 1px solid var(--line); font-size: 12px; }
+/* Readable sizes on the full pages (they have room): 14 px labels, 13 px descriptions and controls. */
+.ap-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: center; padding: 14px 0;
+  border-bottom: 1px solid var(--line); font-size: 14px; }
 .ap-row:last-child { border-bottom: 0; }
-.ap-row b { display: block; font-size: 12px; } .ap-row small { display: block; margin-top: 3px; color: var(--muted); font-size: var(--font-size-meta); line-height: 1.45; }
-.app-page button.ap-btn, .app-page select.ap-select { min-height: 30px; padding: 0 12px; border: 1px solid var(--line); border-radius: 4px;
-  background: transparent; color: var(--ink); font-family: inherit; font-size: 11px; font-weight: 650; line-height: 1; cursor: pointer; white-space: nowrap; transition: background-color .14s ease-out, border-color .14s ease-out, color .14s ease-out; }
+.ap-row b { display: block; font-size: 14px; } .ap-row small { display: block; margin-top: 4px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.app-page button.ap-btn, .app-page select.ap-select { min-height: 34px; padding: 0 14px; border: 1px solid var(--line); border-radius: 4px;
+  background: transparent; color: var(--ink); font-family: inherit; font-size: 13px; font-weight: 650; line-height: 1; cursor: pointer; white-space: nowrap; transition: background-color .14s ease-out, border-color .14s ease-out, color .14s ease-out; }
 .app-page select.ap-select { background: var(--panel); }
 .app-page button.ap-btn:hover:not(:disabled) { border-color: var(--muted); background: var(--color-surface-hover); }
 .app-page button.ap-btn.primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-on); }
@@ -42,26 +43,36 @@ const CSS = `
 .ap-toggle input:checked + span::after { transform: rotate(45deg) scale(1); }
 .ap-toggle input:focus-visible + span { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
 .ap-perms { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; }
-.ap-perm { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; cursor: pointer; }
+.ap-perm { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; cursor: pointer; }
 .ap-perm input { margin: 0; accent-color: var(--color-accent-control); }
 .ap-perm.off { opacity: .45; cursor: not-allowed; text-decoration: line-through; }
 .ap-access { align-items: start; }
-.ap-mono { font: 600 11px/1.4 var(--font-mono); }
-.ap-note { color: var(--muted); font-size: 11px; line-height: 1.5; }
+.ap-mono { font: 600 12px/1.4 var(--font-mono); }
+.ap-note { color: var(--muted); font-size: 13px; line-height: 1.5; }
 .ap-split { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 20px; align-items: start; }
 .ap-nav { position: sticky; top: 12px; display: flex; flex-direction: column; gap: 2px; }
-.ap-nav button { padding: 8px 16px; border: 0; border-radius: 4px; background: transparent; color: var(--muted);
-  font-family: inherit; font-size: var(--font-size-label); font-weight: 650; line-height: 1.3; text-align: left; cursor: pointer; transition: background-color .14s ease-out, border-color .14s ease-out, color .14s ease-out; }
+.ap-nav button { padding: 10px 16px; border: 0; border-radius: 4px; background: transparent; color: var(--muted);
+  font-family: inherit; font-size: 14px; font-weight: 650; line-height: 1.3; text-align: left; cursor: pointer; transition: background-color .14s ease-out, border-color .14s ease-out, color .14s ease-out; }
 .ap-nav button:hover { background: var(--color-surface-hover); color: var(--ink); }
 .ap-nav button[aria-current="true"] { color: var(--ink); box-shadow: inset 2px 0 0 var(--color-accent-line); }   /* current category: 2 px line, no fill (DESIGN.md 7.3) */
 .ap-swatches { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .ap-swatch { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 0 12px 0 8px; border: 1px solid var(--line);
-  border-radius: 4px; background: transparent; color: var(--ink); font-family: inherit; font-size: 12px; font-weight: 650; cursor: pointer; }
+  border-radius: 4px; background: transparent; color: var(--ink); font-family: inherit; font-size: 13px; font-weight: 650; cursor: pointer; }
 .ap-swatch span { width: 16px; height: 16px; border-radius: 50%; background: var(--color-accent); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .18); }
 .ap-swatch:hover { border-color: var(--color-accent-line); background: var(--color-surface-hover); }
 .ap-swatch[aria-pressed="true"] { border-color: var(--color-accent-line); box-shadow: inset 0 0 0 1px var(--color-accent-line); }
 .ap-swatch[aria-pressed="true"]::after { content: "✓"; font-weight: 900; color: var(--color-accent-ink); }
+/* Settings: the categories are a rail on the left edge of the page and the content sits beside it, aligned to the
+   left (not a column centred in the middle of a wide screen). The rail background spans the whole height. */
+.app-page[data-page="settings"] .ap-inner { display: grid; width: auto; margin: 0; padding: 0; min-height: 100%; }   /* grid: the rail stretches to the bottom */
+.app-page[data-page="settings"] .ap-split { grid-template-columns: 240px minmax(0, 1080px); gap: 40px; min-height: 100%;
+  background: linear-gradient(to right, var(--panel) 239px, var(--line) 239px 240px, transparent 240px); }
+.app-page[data-page="settings"] .ap-nav { top: 0; padding: 20px 12px; }
+.app-page[data-page="settings"] .ap-split > :not(.ap-nav) { padding: 24px 32px 48px 0; }
 @media (max-width: 700px) {
+  .app-page[data-page="settings"] .ap-split { grid-template-columns: minmax(0, 1fr); gap: 0; background: none; }
+  .app-page[data-page="settings"] .ap-nav { padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  .app-page[data-page="settings"] .ap-split > :not(.ap-nav) { padding: 16px; }
   .ap-split { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .ap-nav { position: static; flex-direction: row; overflow-x: auto; }
   .ap-nav button { flex: 0 0 auto; border-bottom: 0; border-right: 1px solid var(--line); white-space: nowrap; }

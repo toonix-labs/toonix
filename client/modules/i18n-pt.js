@@ -98,7 +98,7 @@ export const PT = {
   "Always on for official plugins": "Sempre ligado para plugins oficiais",
   "Any language. Needs internet; only the text is sent.": "Qualquer idioma. Precisa de internet; só o texto é enviado.",
   "Any number of pages per chapter · processing stays on this computer.": "Qualquer número de páginas por capítulo · o processamento fica neste computador.",
-  "Applies to automatic balloon cleaning. Eco uses ~1/4 of the CPU, Balanced is the default, Fast uses all cores but one.": "Vale para a limpeza automática de balões. Eco usa ~1/4 da CPU, Equilibrado é o padrão, Rápido usa todos os núcleos menos um.",
+  "Applies to automatic balloon cleaning. Eco uses ~1/4 of the CPU, Balanced is the default, Fast uses all cores but two.": "Vale para a limpeza automática de balões. Eco usa ~1/4 da CPU, Equilibrado é o padrão, Rápido usa todos os núcleos menos dois.",
   "Apply": "Aplicar",
   "Apply text to pages": "Aplicar texto às páginas",
   "Approve": "Aprovar",

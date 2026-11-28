@@ -13,7 +13,7 @@
 ;   skipping those already present (Toonix.exe --setup-models verifies them afterwards).
 
 #ifndef AppVersion
-  #define AppVersion "0.1.1"
+  #define AppVersion "0.1.2"
 #endif
 #define AppName "Toonix"
 #define WebView2Key "{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
