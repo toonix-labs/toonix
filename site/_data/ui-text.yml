@@ -1,0 +1,18 @@
+# Textos da interface do tema Minimal Mistakes em português do Brasil.
+# O GitHub Pages (Jekyll 3) não carrega o _data de um tema remoto: sem este arquivo, eles saem em inglês.
+pt-BR:
+  skip_links                 : "Atalhos de navegação"
+  skip_primary_nav           : "Ir para a navegação principal"
+  skip_content               : "Ir para o conteúdo"
+  skip_footer                : "Ir para o rodapé"
+  page                       : "Página"
+  pagination_previous        : "Anterior"
+  pagination_next            : "Próxima"
+  breadcrumb_home_label      : "Início"
+  breadcrumb_separator       : "/"
+  menu_label                 : "Menu"
+  search_label               : "Buscar"
+  toc_label                  : "Nesta página"
+  ext_link_label             : "Link direto"
+  powered_by                 : "Feito com"
+  date_label                 : "Atualizado:"
