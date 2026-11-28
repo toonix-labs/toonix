@@ -6,11 +6,13 @@ Windows (M12b3b) e Linux (M12b3c: AppImage troca sozinho; `.deb` só mostra o co
 
 ## Estado publicado (2026-11-28)
 
-- Versão 0.1.2 publicada em `toonix-labs/toonix-releases`: release `v0.1.2` (latest) com os 3 pacotes; release fixa
-  `channels` com `latest-stable.json` + `.sig`. Canais `beta`/`development` sem manifesto (404, pulados).
-- Testes reais antes de produção: 0.1.0 → 0.1.1 nas 3 plataformas; 0.1.1 → 0.1.2 com o AppImage real (registro e
-  hashes guardados fora deste repositório).
-- Atualizações diferenciais (abaixo) existem a partir da 0.1.3: a 0.1.2 e anteriores sempre recebem o pacote completo.
+- Versão 0.1.3 publicada em `toonix-labs/toonix-releases`: release `v0.1.3` (latest) com os 3 pacotes e o patch
+  `Toonix-patch-0.1.2-to-0.1.3-windows-x64.zip`; release fixa `channels` com `latest-stable.json` + `.sig`. Canais
+  `beta`/`development` sem manifesto (404, pulados).
+- Testes reais antes de produção: 0.1.0 → 0.1.1 nas 3 plataformas; 0.1.1 → 0.1.2 e 0.1.2 → 0.1.3 com o AppImage real
+  (troca + `.previous` + reabriu); Windows 0.1.2 real recebeu a 0.1.3 completa e o download foi verificado.
+- Atualizações diferenciais (abaixo) existem a partir da 0.1.3: a 0.1.2 e anteriores sempre recebem o pacote completo
+  (ignoram o campo `patches`). O primeiro patch aplicável em produção será 0.1.3 → 0.1.4.
 
 | Plataforma | O que o Toonix faz | O que o usuário faz |
 |---|---|---|

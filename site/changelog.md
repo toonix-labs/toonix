@@ -8,9 +8,22 @@ Esta página lista as versões publicadas no repositório oficial
 [toonix-labs/toonix-releases](https://github.com/toonix-labs/toonix-releases/releases). As notas completas de
 cada versão ficam na página da release.
 
+## 0.1.3 — 28/11/2026
+
+[Release v0.1.3](https://github.com/toonix-labs/toonix-releases/releases/tag/v0.1.3) · versão estável atual
+
+- Atualizações diferenciais (Windows): a partir desta versão, uma correção pequena baixa só os arquivos que mudaram,
+  não o instalador inteiro. Se algo der errado na troca, a versão anterior volta sozinha.
+- Conexão com o servidor mais confiável: abrir o Toonix duas vezes seguidas não deixa mais uma janela em
+  "Failed to fetch"; a tela mostra Conectando / Reconectando e se reconecta sozinha.
+- Quem tem a 0.1.2 recebe esta versão pelo próprio Toonix, como pacote completo (**Configurações → Atualizações →
+  Verificar agora**).
+
+[Baixar a versão 0.1.3]({{ '/download/' | relative_url }}){: .btn .btn--primary}
+
 ## 0.1.2 — 28/11/2026
 
-[Release v0.1.2](https://github.com/toonix-labs/toonix-releases/releases/tag/v0.1.2) · versão estável atual
+[Release v0.1.2](https://github.com/toonix-labs/toonix-releases/releases/tag/v0.1.2)
 
 - Visual novo e mais limpo em todo o app: fundo neutro (papel no tema claro, carvão no escuro) com as 5 cores de
   destaque, uma só fonte, barras e painéis mais enxutos.

@@ -1,33 +1,33 @@
-# Versão estável atual, conferida em toonix-labs/toonix-releases (release v0.1.2 e o manifesto
+# Versão estável atual, conferida em toonix-labs/toonix-releases (release v0.1.3 e o manifesto
 # channels/latest-stable.json, que o próprio atualizador do Toonix lê). Ao publicar uma versão nova, atualize
 # estes valores com os da release (nome, tamanho em bytes e SHA-256 de cada arquivo).
-version: "0.1.2"
+version: "0.1.3"
 date: "2026-11-28"
-notes: "Visual novo mais limpo em todo o app, dicas nos botões, Dicionário de ferramentas em Configurações, páginas cheias mais legíveis e plugin de Tradução 1.19.9."
-release_url: "https://github.com/toonix-labs/toonix-releases/releases/tag/v0.1.2"
+notes: "Atualizações diferenciais: correções pequenas baixam só os arquivos alterados (Windows), com volta automática se algo falhar. Conexão com o servidor mais confiável."
+release_url: "https://github.com/toonix-labs/toonix-releases/releases/tag/v0.1.3"
 all_releases_url: "https://github.com/toonix-labs/toonix-releases/releases"
 packages:
   - id: windows
     os: "Windows"
     label: "Instalador para Windows"
     detail: "Windows 10 e 11, 64 bits"
-    file: "Toonix-Setup-0.1.2.exe"
-    url: "https://github.com/toonix-labs/toonix-releases/releases/download/v0.1.2/Toonix-Setup-0.1.2.exe"
-    size: 142281141
-    sha256: "99fc3d6eec24e1cf7c7101fa1862e65e99d700061e57fa68f3ba66f711dc222d"
+    file: "Toonix-Setup-0.1.3.exe"
+    url: "https://github.com/toonix-labs/toonix-releases/releases/download/v0.1.3/Toonix-Setup-0.1.3.exe"
+    size: 141923936
+    sha256: "68382e98ce5587b7c4861e6b44adb0d8960534cce55e80d5ec6c0a6d8aabb018"
   - id: appimage
     os: "Linux"
     label: "AppImage para Linux"
     detail: "x86_64, qualquer distribuição com glibc 2.35 ou mais nova"
-    file: "Toonix-0.1.2-x86_64.AppImage"
-    url: "https://github.com/toonix-labs/toonix-releases/releases/download/v0.1.2/Toonix-0.1.2-x86_64.AppImage"
-    size: 210418168
-    sha256: "ede6f26fd1120d8b320985611a00a3166899cd91e5956d45c9ed65ce8aaf71bd"
+    file: "Toonix-0.1.3-x86_64.AppImage"
+    url: "https://github.com/toonix-labs/toonix-releases/releases/download/v0.1.3/Toonix-0.1.3-x86_64.AppImage"
+    size: 210295288
+    sha256: "4203efba38ae51f050f98dfb1028d0dfc68c19a7a7314cc34cf636176a991e76"
   - id: deb
     os: "Linux"
     label: "Pacote .deb"
     detail: "Ubuntu 22.04+, Debian 12+ e derivados (amd64)"
-    file: "toonix_0.1.2_amd64.deb"
-    url: "https://github.com/toonix-labs/toonix-releases/releases/download/v0.1.2/toonix_0.1.2_amd64.deb"
-    size: 177679068
-    sha256: "deb11ad134eafe677a6773ed66afbd276a43957054a318386548eacf1a2bcfe5"
+    file: "toonix_0.1.3_amd64.deb"
+    url: "https://github.com/toonix-labs/toonix-releases/releases/download/v0.1.3/toonix_0.1.3_amd64.deb"
+    size: 177481040
+    sha256: "0b9a135971e91fe3356259ee10c2d09790c16545cefebe5c163855f67692a941"
