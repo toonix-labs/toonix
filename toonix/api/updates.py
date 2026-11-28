@@ -11,6 +11,11 @@ installers only once that version is the one running and has stayed up `confirm_
 update keeps every file. The installer of the running version is kept (repairs it); AppImage `.previous` lives
 next to the AppImage, never here.
 Source: TOONIX_UPDATE_URL (https, folder holding the manifests); empty = updates not configured.
+
+Differential updates (toonix/patcher.py): when the signed manifest offers a patch from the running version, the
+platform allows it (Windows program folder the user can write) and it is clearly smaller, the offer's "kind" is
+"patch": only the patch zip is downloaded and applied in place, then Toonix restarts (launcher --wait-pid). A
+patch that does not fit this install or fails (rolled back) switches the offer to the full package.
 """
 from __future__ import annotations
 
@@ -25,7 +30,7 @@ from pathlib import Path
 from fastapi import FastAPI, Request
 from starlette.concurrency import run_in_threadpool
 
-from .. import __version__, update
+from .. import __version__, patcher, update
 from ..config import Settings
 from ..core.project_store import atomic_write_json
 from ..errors import ConflictError, InvalidOptionsError, ToonixError
@@ -38,7 +43,8 @@ MARKER = "installed.json"
 class UpdateService:
     confirm_seconds = 60.0          # the new version must stay up this long before older installers are removed
     def __init__(self, settings: Settings, runtime: RuntimeSettings, public_key: bytes | None = None,
-                 platform: str | None = None, launcher=None, quit_app=None) -> None:
+                 platform: str | None = None, launcher=None, quit_app=None, install_root=None,
+                 relaunch=None) -> None:
         self.base_url = settings.update_url
         self.dest = Path(settings.data_dir) / "updates"
         self.runtime = runtime
@@ -46,12 +52,55 @@ class UpdateService:
         self.platform = platform or update.current_platform()
         self.launcher = launcher or update.launch_installer      # tests inject a fake; M12b3b/c: real per platform
         self.quit_app = quit_app or quit_for_installer          # the installer waits for this process to end
+        root = install_root if install_root is not None else update.install_root()
+        self.install_root = Path(root) if root and self.platform in update.PATCH_PLATFORMS else None
+        self.relaunch = relaunch or update.relaunch_after_exit
         for old in self.dest.glob("install-*"):                 # copies run by a previous update (M12b3b)
             shutil.rmtree(old, ignore_errors=True)
         self._lock = threading.Lock()
         self._state = {"state": "idle", "offer": None, "received": 0, "total": 0, "error": "", "file": None,
-                       "started": None}                 # set when a download starts: it is listed in /api/tasks
+                       "started": None,                 # set when a download starts: it is listed in /api/tasks
+                       "kind": None, "notice": ""}      # kind: "patch" or "full"; notice: result of the last patch
         self._settle_last_install()
+        self._settle_patch()
+
+    def _settle_patch(self) -> None:
+        """Report how the last patch ended (toonix/__main__.py ran patcher.recover at start-up) and, if this start
+        is the first of a patched version, drop the backup once it has stayed up."""
+        if self.install_root is None:
+            return
+        result = patcher.last_result(self.install_root)
+        if result and result.get("state") == "rolled_back":
+            self._state.update(state="failed", error=f"A atualização para {result.get('to')} foi desfeita "
+                                                     f"({result.get('error')}); a versão {__version__} continua.")
+        journal = patcher._read_json(self.install_root / patcher.WORK / patcher.JOURNAL)
+        if journal and journal.get("state") == "applied":
+            self._state["notice"] = f"Atualizado para {journal.get('to')}: só os arquivos alterados foram baixados."
+            self.patch_timer = threading.Timer(self.confirm_seconds, self._confirm_patch)
+            self.patch_timer.daemon = True
+            self.patch_timer.start()
+
+    def _confirm_patch(self) -> None:
+        try:
+            if patcher.confirm(self.install_root):
+                log.info("Patch to %s confirmed: backup of the previous files removed", __version__)
+        except OSError as e:
+            log.warning("Patch backup not removed yet: %s", e)
+
+    def _kind(self, offer: dict | None) -> str | None:
+        """patch when this install can take the offered patch and it is clearly smaller; full otherwise."""
+        if not offer:
+            return None
+        patch = offer.get("patch")
+        if (patch and self.install_root is not None and patch["size"] <= offer["size"] * update.PATCH_MAX_RATIO
+                and update.can_write(self.install_root)):
+            return "patch"
+        return "full"
+
+    @staticmethod
+    def _entry(offer: dict, kind: str) -> dict:
+        """What to download and verify: the patch zip or the full package (version and channel always the offer's)."""
+        return {**offer, **offer["patch"]} if kind == "patch" else offer
 
     def _settle_last_install(self) -> None:
         marker = self.dest / MARKER
@@ -103,6 +152,8 @@ class UpdateService:
             state = dict(self._state)
         if state["file"]:
             state["file"] = Path(state["file"]).name   # never expose full local paths
+        if state["offer"]:
+            state["download_size"] = self._entry(state["offer"], state["kind"])["size"]
         return {"configured": bool(self.base_url), "supported": self.platform is not None,
                 "channel": self.runtime.get("update_channel"), "current": __version__,
                 "platform": self.platform, **state}
@@ -125,8 +176,10 @@ class UpdateService:
             self._set(state="failed", offer=None, error=e.message)
             log.warning("Update check failed: %s", e.message)
             raise
-        self._set(state="idle", offer=offer, received=0, total=offer["size"] if offer else 0, file=None, started=None)
-        log.info("Update check: %s", offer["version"] if offer else "up to date")
+        kind = self._kind(offer)
+        self._set(state="idle", offer=offer, kind=kind, received=0, file=None, started=None,
+                  total=self._entry(offer, kind)["size"] if offer else 0)
+        log.info("Update check: %s", f"{offer['version']} ({kind})" if offer else "up to date")
         return self.view()
 
     def start_download(self) -> dict:
@@ -140,10 +193,11 @@ class UpdateService:
             if offer["channel"] not in update.ACCEPTS[self.runtime.get("update_channel")]:
                 raise ConflictError("O canal de atualização mudou; verifique de novo antes de baixar.")
             busy = self._state["state"] == "downloading"
+            entry = self._entry(offer, self._state["kind"])
             if not busy:
-                self._state.update(state="downloading", error="", received=0, total=offer["size"], started=time.time())
+                self._state.update(state="downloading", error="", received=0, total=entry["size"], started=time.time())
         if not busy:                                   # view() takes the lock again: call it after releasing
-            threading.Thread(target=self._download, args=(offer,), name="toonix-update-download", daemon=True).start()
+            threading.Thread(target=self._download, args=(entry,), name="toonix-update-download", daemon=True).start()
         return self.view()
 
     def _download(self, offer: dict) -> None:
@@ -176,8 +230,10 @@ class UpdateService:
                 raise ConflictError("Nenhuma atualização baixada e verificada para instalar.")
             if body["version"] != s["offer"]["version"]:
                 raise ConflictError("A versão confirmada não é a que está pronta; confirme de novo.")
-            offer, file = s["offer"], s["file"]
+            offer, file, kind = s["offer"], s["file"], s["kind"]
             s.update(state="installing", error="")
+        if kind == "patch":
+            return self._install_patch(offer, file)
         try:
             path = update.installable(offer, file, self.dest, self.runtime.get("update_channel"), __version__)
         except update.UpdateError as e:                 # no longer acceptable: must be checked/downloaded again
@@ -210,6 +266,45 @@ class UpdateService:
             if not launched:
                 marker.unlink(missing_ok=True)          # nothing was installed: no cleanup at the next start
         log.info("Update %s installer started; closing Toonix so it can replace the program files", offer["version"])
+        threading.Thread(target=self.quit_app, name="toonix-quit-for-update", daemon=True).start()
+        return self.view()
+
+    def _install_patch(self, offer: dict, file: str) -> dict:
+        """Apply the verified patch zip to the program folder, then restart. Any refusal or rollback: the offer
+        switches to the full package (Toonix is unchanged)."""
+        entry = self._entry(offer, "patch")
+        try:
+            path = update.installable(entry, file, self.dest, self.runtime.get("update_channel"), __version__)
+        except update.UpdateError as e:
+            self._set(state="failed", error=e.message, file=None)
+            log.warning("Patch install refused: %s", e.message)
+            raise
+        try:
+            result = patcher.apply(self.install_root, path)
+        except patcher.PatchError as e:                # nothing changed, or rolled back to this version
+            message = f"{e} Baixe a atualização completa."
+            self._set(state="idle", kind="full", file=None, received=0, total=offer["size"], error=message)
+            log.warning("Patch to %s not applied (%s); offering the full package", offer["version"], e)
+            raise update.UpdateUnavailableError(message) from None
+        except Exception:
+            log.exception("Patch to %s crashed", offer["version"])
+            self._set(state="idle", kind="full", file=None, received=0, total=offer["size"],
+                      error="Erro inesperado na atualização parcial. Baixe a atualização completa.")
+            raise update.UpdateUnavailableError("Erro inesperado na atualização parcial. Baixe a atualização "
+                                                "completa.") from None
+        try:
+            atomic_write_json(self.dest / MARKER, {"from": __version__, "to": offer["version"], "file": path.name,
+                                                   "at": time.time()})
+        except OSError as e:
+            log.warning("Update marker not written: %s", e)
+        log.info("Patch %s -> %s applied (%d files, %d removed); restarting", result["from"], result["to"],
+                 result["files"], result["removed"])
+        exe = Path(update.sys.executable) if getattr(update.sys, "frozen", False) else self.install_root / "Toonix.exe"
+        try:
+            self.relaunch(exe)
+        except ToonixError as e:                        # applied: the next manual start opens the new version
+            self._set(error=e.message)
+            log.warning("%s", e.message)
         threading.Thread(target=self.quit_app, name="toonix-quit-for-update", daemon=True).start()
         return self.view()
 

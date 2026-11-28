@@ -56,9 +56,36 @@ def main() -> int:
         log.info("The open Toonix answered after %.1f s", time.monotonic() - started)
         return _use_running(url, open_browser, log)
     try:
+        if _settle_patch(log):                       # files put back: this process already loaded newer code
+            from pathlib import Path
+
+            from .update import relaunch_after_exit
+            relaunch_after_exit(Path(sys.executable))
+            return 0
         return _serve(settings, url, browse_host, open_browser, log)
     finally:
         lock.release()
+
+
+def _settle_patch(log) -> bool:
+    """Finish or undo a differential update (toonix/patcher.py) before anything else runs. True = files restored."""
+    if not (getattr(sys, "frozen", False) and sys.platform == "win32"):
+        return False
+    from pathlib import Path
+
+    from . import patcher
+    try:
+        outcome = patcher.recover(Path(sys.executable).resolve().parent)
+    except Exception:
+        log.exception("Could not check the last differential update")
+        return False
+    if outcome == "pending":
+        log.info("First starts of a patched version: the previous files are kept until it has stayed up")
+    elif outcome == "failed":
+        log.error("A differential update could not be undone; reinstall Toonix with the full installer")
+    elif outcome:
+        log.warning("Differential update: %s", outcome)
+    return outcome == "rolled_back"
 
 
 def _use_running(url: str, open_browser: bool, log) -> int:

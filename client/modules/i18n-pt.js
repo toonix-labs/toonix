@@ -1350,6 +1350,7 @@ export const PT = {
   "Running from the source code: update with git, not from here.": "Rodando pelo código-fonte: atualize com o git, não por aqui.",
   "Checking…": "Verificando…",
   "Installing the update… Toonix closes now and opens again by itself when it is done.": "Instalando a atualização… O Toonix fecha agora e abre de novo sozinho quando terminar.",
+  "Updating the changed files… Toonix closes and opens again by itself.": "Atualizando os arquivos alterados… O Toonix fecha e abre de novo sozinho.",
   "Update install failed": "Falha ao instalar atualização",
   "Downloading…": "Baixando…",
   "You have the latest version.": "Você já tem a versão mais recente.",
@@ -1763,7 +1764,9 @@ export const PT_PATTERNS = [
   [new RegExp("^Failed: ([\\s\\S]+)$"), "Falhou: $1"],
   [new RegExp("^Downloading… (\\d+)% \\(([\\d.]+) of ([\\d.]+) MB\\)$"), "Baixando… $1% ($2 de $3 MB)"],
   [new RegExp("^Version (\\S+) downloaded and verified\\. Nothing was installed\\.$"), "Versão $1 baixada e verificada. Nada foi instalado."],
-  [new RegExp("^Version (\\S+) \\(([\\s\\S]+?)\\) is available: ([\\d.]+) MB\\.$"), "Versão $1 ($2) disponível: $3 MB."],
+  [new RegExp("^Version (\\S+) \\(([\\s\\S]+?)\\) is available: ([\\d.]+) MB, only the changed files\\.$"), "Versão $1 ($2) disponível: $3 MB, só os arquivos alterados."],
+  [new RegExp("^Version (\\S+) \\(([\\s\\S]+?)\\) is available: ([\\d.]+) MB, full package\\.$"), "Versão $1 ($2) disponível: $3 MB, pacote completo."],
+  [new RegExp("^Install Toonix (\\S+) now\\?\\n\\nToonix replaces only the files that changed, closes and opens again\\. If anything goes wrong, the current version is put back\\. Your projects, chapters and settings are kept\\. Unsaved changes in an open page may be lost: save first\\.$"), "Instalar o Toonix $1 agora?\n\nO Toonix troca só os arquivos que mudaram, fecha e abre de novo. Se algo der errado, a versão atual volta. Seus projetos, capítulos e configurações são mantidos. Alterações não salvas numa página aberta podem se perder: salve antes."],
   [new RegExp("^Not installed: ([\\s\\S]+)$"), "Não instalado: $1"],
   [new RegExp("^Install Toonix (\\S+) now\\?\\n\\nToonix closes, the installer runs in the background and Toonix opens again when it is done\\. Your projects, chapters and settings are kept\\. Unsaved changes in an open page may be lost: save first\\.$"), "Instalar o Toonix $1 agora?\n\nO Toonix fecha, o instalador roda em segundo plano e o Toonix abre de novo quando terminar. Seus projetos, capítulos e configurações são mantidos. Alterações não salvas numa página aberta podem se perder: salve antes."],
   // Tasks screen (M8b)

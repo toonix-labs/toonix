@@ -30,15 +30,16 @@ export function createUpdateSettings({ host, api, toast = () => {}, onError = ()
     if (!s.configured) return "Updates are not configured in this build (no update server).";
     if (!s.supported) return "Running from the source code: update with git, not from here.";
     if (s.state === "checking") return "Checking…";
-    if (s.state === "installing") return "Installing the update… Toonix closes now and opens again by itself when it is done.";
+    if (s.state === "installing") return s.kind === "patch" ? "Updating the changed files… Toonix closes and opens again by itself."
+      : "Installing the update… Toonix closes now and opens again by itself when it is done.";
     if (s.state === "failed") return `Failed: ${s.error}`;
     if (s.state === "downloading") {
       return s.total ? `Downloading… ${Math.floor(s.received * 100 / s.total)}% (${MB(s.received)} of ${MB(s.total)} MB)` : "Downloading…";
     }
-    if (s.state === "ready" && s.error) return `Not installed: ${s.error}`;
+    if ((s.state === "ready" || s.state === "idle" && s.offer) && s.error) return `Not installed: ${s.error}`;
     if (s.state === "ready") return `Version ${s.offer.version} downloaded and verified. Nothing was installed.`;
-    if (s.offer) return `Version ${s.offer.version} (${CHANNELS[s.offer.channel] || s.offer.channel}) is available: ${MB(s.offer.size)} MB.`;
-    return checked ? "You have the latest version." : "Not checked yet.";
+    if (s.offer) return `Version ${s.offer.version} (${CHANNELS[s.offer.channel] || s.offer.channel}) is available: ${MB(s.download_size || s.offer.size)} MB, ${s.kind === "patch" ? "only the changed files" : "full package"}.`;
+    return checked ? "You have the latest version." : s.notice || "Not checked yet.";
   }
 
   function render(s) {
@@ -80,9 +81,14 @@ export function createUpdateSettings({ host, api, toast = () => {}, onError = ()
     try { s = await api.updateStatus(); } catch (error) { onError(error, "Update install failed"); return; }
     if (s.state !== "ready") { render(s); return; }
     // .deb: nothing is closed or changed, the server only answers with the apt command to run
-    if (s.platform !== "linux-x64-deb" && !await confirmDialog(`Install Toonix ${s.offer.version} now?\n\nToonix closes, the installer runs in the background and Toonix opens `
-      + "again when it is done. Your projects, chapters and settings are kept. Unsaved changes in an open page may be lost: "
-      + "save first.", { ok: "Install now", focusCancel: true })) return;
+    const message = s.kind === "patch"
+      ? `Install Toonix ${s.offer.version} now?\n\nToonix replaces only the files that changed, closes and opens again. If anything `
+        + "goes wrong, the current version is put back. Your projects, chapters and settings are kept. Unsaved changes in an "
+        + "open page may be lost: save first."
+      : `Install Toonix ${s.offer.version} now?\n\nToonix closes, the installer runs in the background and Toonix opens `
+        + "again when it is done. Your projects, chapters and settings are kept. Unsaved changes in an open page may be lost: "
+        + "save first.";
+    if (s.platform !== "linux-x64-deb" && !await confirmDialog(message, { ok: "Install now", focusCancel: true })) return;
     try { render(await api.installUpdate(s.offer.version)); }
     catch (error) { onError(error, "Update install failed"); load(); }
   });

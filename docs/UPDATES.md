@@ -4,12 +4,13 @@ Formato, verificação, consulta, download e tela prontos (`toonix/update.py`, `
 `client/modules/update-settings.js`) e a rota de instalação com todas as checagens (M12b3a). Instalação real no
 Windows (M12b3b) e Linux (M12b3c: AppImage troca sozinho; `.deb` só mostra o comando `apt`), abaixo.
 
-## Estado publicado (2026-11-21)
+## Estado publicado (2026-11-28)
 
-- Versão 0.1.1 publicada em `toonix-labs/toonix-releases`: release `v0.1.1` (latest) com os 3 pacotes; release fixa
+- Versão 0.1.2 publicada em `toonix-labs/toonix-releases`: release `v0.1.2` (latest) com os 3 pacotes; release fixa
   `channels` com `latest-stable.json` + `.sig`. Canais `beta`/`development` sem manifesto (404, pulados).
-- Teste real 0.1.0 → 0.1.1 aprovado nas 3 plataformas antes de produção (registro e hashes guardados fora deste
-  repositório).
+- Testes reais antes de produção: 0.1.0 → 0.1.1 nas 3 plataformas; 0.1.1 → 0.1.2 com o AppImage real (registro e
+  hashes guardados fora deste repositório).
+- Atualizações diferenciais (abaixo) existem a partir da 0.1.3: a 0.1.2 e anteriores sempre recebem o pacote completo.
 
 | Plataforma | O que o Toonix faz | O que o usuário faz |
 |---|---|---|
@@ -178,3 +179,60 @@ Não há volta automática se a versão nova não abrir.
 `.deb`: o Toonix nunca instala (apt exige root). O botão Instalar não pede confirmação nem fecha nada: a resposta
 é 503 com `sudo apt install <arquivo verificado em <dados>/updates>`. Um processo do mesmo usuário pode alterar esse
 arquivo antes do comando (fora do modelo de ameaça).
+
+## Atualizações diferenciais (patch, desde a 0.1.3)
+
+Objetivo: uma correção pequena baixa só os arquivos que mudaram, não o instalador inteiro. Código:
+`toonix/patcher.py` (formato, aplicação, rollback, recuperação), `toonix/update.py` (campo `patches` do manifesto),
+`toonix/api/updates.py` (escolha e fluxo), `packaging/make_patch.py` (gerar), `packaging/launcher.py` (`--wait-pid`).
+
+Onde vale: só `windows-x64` (pasta do programa por usuário, gravável). O AppImage é um arquivo único e o `.deb` é do
+apt: os dois recebem sempre o pacote completo. Instalação "para todos os usuários" (Arquivos de Programas sem
+permissão de escrita) também recebe o completo.
+
+Empacotamento: o código do Toonix fica como `.py` em `_internal/toonix/` (`module_collection_mode={"toonix": "py"}`
+no `packaging/toonix.spec`), fora do `Toonix.exe`. Uma correção no código troca poucos `.py`; o exe (28 MB) só
+muda quando muda o PyInstaller, o `launcher.py` ou as bibliotecas Python empacotadas no PYZ.
+
+Manifesto (campo opcional, ignorado pelos apps até a 0.1.2):
+
+```json
+"windows-x64": {"url": "https://.../Toonix-Setup-0.1.4.exe", "size": 142000000, "sha256": "<64 hex>",
+  "patches": [{"from": "0.1.3", "url": "https://.../Toonix-patch-0.1.3-to-0.1.4-windows-x64.zip",
+               "size": 41000, "sha256": "<64 hex>"}]}
+```
+
+Cadeia de confiança: assinatura Ed25519 do manifesto → tamanho e SHA-256 do zip → dentro do zip, o índice completo
+da versão nova (caminho → tamanho, SHA-256) e o SHA-256 antigo de cada arquivo trocado ou removido. Caminhos com
+`..`, absolutos, com `\`, `:` ou na pasta de trabalho são recusados.
+
+Escolha (automática, ao verificar): patch se existe um com `from` = versão instalada, a pasta é gravável e o zip
+tem no máximo 60% do pacote completo; senão, completo. Na instalação, se a pasta não confere com a versão de
+origem (arquivo alterado ou corrompido), falta espaço ou a troca falha, nada fica mudado (ou tudo volta) e a oferta
+passa para o pacote completo.
+
+Aplicação (`<pasta do programa>/.toonix-update/`):
+
+1. conferência prévia: todo arquivo que o patch não traz deve bater com o índice; os trocados, com o SHA antigo;
+2. espaço livre ≥ arquivos novos + 64 MB; extração em `staged/` com SHA-256 de cada arquivo;
+3. diário `journal.json` = `swapping`; cada arquivo antigo é RENOMEADO para `backup/` e o novo renomeado para o lugar
+   (renomear funciona com o `Toonix.exe` e DLLs em uso; sobrescrever não). Os arquivos de início (`toonix/patcher.py`,
+   `__main__.py`, `__init__.py`, `Toonix.exe`...) vão por último;
+4. conferência final (SHA-256 dos trocados, presença e tamanho de todos); erro em 3–4 = rollback na hora;
+5. diário `applied`; o Toonix fecha e o novo abre (`Toonix.exe --wait-pid <pid antigo>`).
+
+Recuperação (`patcher.recover`, no início, com a trava de instância): diário em `swapping` (queda no meio) = rollback
+e reinício; em `applied` = conta inícios; o app confirma depois de 60 s aberto (apaga o backup); 3 inícios sem
+confirmação = rollback. Resultado mostrado em Configurações → Atualizações. Limite: um `Toonix.exe` novo que não
+consegue nem iniciar o Python não roda a recuperação: reinstalar com o instalador completo (que limpa
+`_internal` e `.toonix-update`, `[InstallDelete]` no `toonix.iss`).
+
+### Publicar um patch
+
+1. Guardar a pasta `dist\Toonix` de cada versão publicada (ex.: `%USERPROFILE%\Downloads	oonix-builds\windows-X.Y.Z`):
+   ela é a origem do próximo patch e precisa ser a mesma do instalador publicado.
+2. `.venv313\Scripts\python.exe packaging\make_patch.py <pasta X.Y.Z> dist\Toonix --from X.Y.Z --to <nova>
+   --out dist\patches --url-base https://github.com/toonix-labs/toonix-releases/releases/download/v<nova>/`
+   imprime a entrada para `patches` (e o tamanho comparado ao programa).
+3. Subir o zip junto dos pacotes completos na release `v<nova>`, colar a entrada no manifesto e assinar como sempre.
+

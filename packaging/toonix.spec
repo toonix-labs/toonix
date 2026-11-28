@@ -20,8 +20,12 @@ for package in ("rapidocr", "onnxruntime", "ctranslate2", "sentencepiece", "webv
     hiddenimports += h
 datas += collect_data_files("toonix")
 
+hiddenimports += ["toonix.patcher"]
+# Toonix's own code as plain .py files in _internal/toonix (not inside Toonix.exe): a differential update
+# (toonix/patcher.py) then replaces only the changed modules instead of the whole 28 MB executable.
 a = Analysis([str(ROOT / "packaging" / "launcher.py")], pathex=[str(ROOT)], binaries=binaries, datas=datas,
-             hiddenimports=hiddenimports, excludes=["tkinter", "pytest", "easyocr", "torch"], noarchive=False)
+             hiddenimports=hiddenimports, excludes=["tkinter", "pytest", "easyocr", "torch"], noarchive=False,
+             module_collection_mode={"toonix": "py"})
 if sys.platform.startswith("linux"):
     # Linux: use the distribution's GTK/WebKit stack, never a copy (a bundled GTK next to the system WebKitGTK breaks
     # on other distros). Without WebKitGTK installed the app opens in the browser (toonix/desktop.py).

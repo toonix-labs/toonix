@@ -13,7 +13,7 @@
 ;   skipping those already present (Toonix.exe --setup-models verifies them afterwards).
 
 #ifndef AppVersion
-  #define AppVersion "0.1.2"
+  #define AppVersion "0.1.3"
 #endif
 #define AppName "Toonix"
 #define WebView2Key "{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
@@ -80,9 +80,15 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\Toonix.exe"; Tasks: desktopic
 Filename: "{app}\Toonix.exe"; Description: "{cm:OpenToonix}"; Flags: nowait postinstall skipifsilent
 Filename: "{app}\Toonix.exe"; Flags: nowait; Check: RelaunchAfterUpdate
 
+[InstallDelete]
+; a differential update may have added files the old installer does not know: start from a clean program folder
+Type: filesandordirs; Name: "{app}\_internal"
+Type: filesandordirs; Name: "{app}\.toonix-update"
+
 [UninstallDelete]
 ; only the program folder; %LOCALAPPDATA%\Toonix is handled (and kept by default) in CurUninstallStepChanged
 Type: filesandordirs; Name: "{app}\_internal"
+Type: filesandordirs; Name: "{app}\.toonix-update"
 
 [Code]
 const

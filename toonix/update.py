@@ -39,6 +39,11 @@ CHANNELS = ("stable", "beta", "development")
 # Which manifest channels a user on each channel may be offered: stable never sees beta/development builds.
 ACCEPTS = {"stable": {"stable"}, "beta": {"stable", "beta"}, "development": set(CHANNELS)}
 PLATFORMS = ("windows-x64", "linux-x64-appimage", "linux-x64-deb")
+# Differential updates (toonix/patcher.py): only a program folder the user can write is patched file by file. The
+# AppImage is one file and the .deb belongs to apt: both always get the full package.
+PATCH_PLATFORMS = ("windows-x64",)
+PATCH_MAX_RATIO = 0.6                 # a patch bigger than this share of the full package is not worth it
+MAX_PATCHES = 20
 
 _VERSION = re.compile(r"^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.]+))?$")
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
@@ -115,6 +120,22 @@ def _validate(m) -> None:
               and isinstance(entry.get("sha256"), str) and _SHA256.match(entry["sha256"]))
         if not ok:
             raise UpdateError(f"Entrada inválida para a plataforma {name!r}.")
+        if "patches" in entry:
+            _validate_patches(name, entry["patches"])
+
+
+def _validate_patches(name: str, patches) -> None:
+    """Optional "patches": [{"from": "<installed version>", "url", "size", "sha256"}] (older apps ignore it)."""
+    if name not in PATCH_PLATFORMS or not isinstance(patches, list) or len(patches) > MAX_PATCHES:
+        raise UpdateError(f"Lista de patches inválida para a plataforma {name!r}.")
+    for p in patches:
+        ok = (isinstance(p, dict) and isinstance(p.get("from"), str) and isinstance(p.get("url"), str)
+              and urllib.parse.urlsplit(p["url"]).scheme in ALLOWED_SCHEMES
+              and isinstance(p.get("size"), int) and p["size"] > 0
+              and isinstance(p.get("sha256"), str) and _SHA256.match(p["sha256"]))
+        if not ok:
+            raise UpdateError(f"Patch inválido para a plataforma {name!r}.")
+        parse_version(p["from"])
 
 
 def pick_update(manifest: dict, channel: str, platform: str, current: str) -> dict | None:
@@ -126,8 +147,10 @@ def pick_update(manifest: dict, channel: str, platform: str, current: str) -> di
     entry = manifest["platforms"].get(platform)
     if entry is None or compare_versions(manifest["version"], current) <= 0:
         return None
-    return {**entry, "version": manifest["version"], "notes": manifest.get("notes", ""),
-            "channel": manifest["channel"]}
+    patch = next((p for p in entry.get("patches", ()) if compare_versions(p["from"], current) == 0), None)
+    full = {k: v for k, v in entry.items() if k != "patches"}
+    return {**full, "version": manifest["version"], "notes": manifest.get("notes", ""),
+            "channel": manifest["channel"], "patch": patch and {k: patch[k] for k in ("from", "url", "size", "sha256")}}
 
 
 def verify_file(path: str | Path, sha256: str, size: int) -> None:
@@ -332,6 +355,35 @@ def launch_appimage(path: Path, offer: dict, target: Path | None = None, popen=s
     except OSError as e:
         raise UpdateUnavailableError(f"A nova versão já foi instalada, mas não pôde ser aberta ({e}); feche e abra "
                                      "o Toonix.") from None
+
+
+def install_root() -> Path | None:
+    """The program folder a patch may change: the packaged Windows app's own folder (None anywhere else)."""
+    if getattr(sys, "frozen", False) and sys.platform == "win32":
+        return Path(sys.executable).resolve().parent
+    return None
+
+
+def can_write(folder: Path) -> bool:
+    """A real probe (os.access says nothing useful about Program Files on Windows)."""
+    try:
+        fd, probe = tempfile.mkstemp(prefix=".toonix-write-", dir=folder)
+        os.close(fd)
+        os.unlink(probe)
+        return True
+    except OSError:
+        return False
+
+
+def relaunch_after_exit(exe: Path, popen=subprocess.Popen, pid: int | None = None) -> None:
+    """Start the (patched) program again once this process has ended (launcher.py --wait-pid)."""
+    flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+    try:
+        popen([str(exe), "--wait-pid", str(pid or os.getpid())], cwd=str(exe.parent), close_fds=True,
+              creationflags=flags, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except OSError as e:
+        raise UpdateUnavailableError(f"A nova versão já foi instalada, mas não pôde ser aberta ({e}); abra o Toonix "
+                                     "de novo.") from None
 
 
 def current_platform() -> str | None:
