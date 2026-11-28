@@ -79,8 +79,10 @@ a:focus-visible, button:focus-visible, .btn:focus-visible { outline: 2px solid $
 
 /* ---------- Página inicial ---------- */
 .tx-hero {
-  background: $tx-chrome; color: $tx-text; border-bottom: 1px solid $tx-line;
-  padding: 3.5rem 1.5rem 0; margin: 0 0 3rem; border-radius: 0 0 16px 16px; overflow: hidden;
+  /* faixa de ponta a ponta: o fundo se estende até as bordas da tela (sombra + recorte), sem caixa com laterais */
+  background: $tx-chrome; color: $tx-text;
+  box-shadow: 0 0 0 100vmax $tx-chrome; clip-path: inset(0 -100vmax);
+  padding: 3.5rem 1.5rem 0; margin: 0 0 3rem; overflow: hidden;
   .tx-hero__inner { max-width: 1100px; margin: 0 auto; text-align: center; }
   .tx-hero__mark { width: 72px; height: 72px; }
   h1 { color: #fff; font-size: 2.6rem; line-height: 1.1; margin: 1rem 0 .75rem; }
@@ -139,7 +141,7 @@ a:focus-visible, button:focus-visible, .btn:focus-visible { outline: 2px solid $
 html[data-tx-sky="universe"] .layout--splash {
   .tx-universe-slot { display: block; height: clamp(96px, 19vw, 230px); max-width: 1000px; margin: -1.25rem auto .25rem; }
   .tx-hero__mark { display: none; }                      /* o nome em partículas ocupa o lugar do logo */
-  .tx-hero { background: transparent; border-bottom-color: transparent; }
+  .tx-hero { background: transparent; box-shadow: none; clip-path: none; }
   /* sombra escura e suave em volta das letras: as estrelas que passam atrás do texto não parecem pingos nele */
   .tx-hero h1, .tx-hero p, .tx-section > h2, .tx-section > p.tx-lead {
     text-shadow: 0 0 6px rgba(6, 6, 18, .95), 0 0 14px rgba(6, 6, 18, .8), 0 1px 2px rgba(6, 6, 18, .9); }
