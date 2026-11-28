@@ -8,6 +8,7 @@ permalink: /
 <section class="tx-hero" aria-labelledby="tx-hero-title">
   <div class="tx-hero__inner">
     <img class="tx-hero__mark" src="{{ '/assets/images/logo.svg' | relative_url }}" alt="" width="72" height="72">
+    <div class="tx-universe-slot" aria-hidden="true"></div>{%- comment -%} no modo Universo, o nome TOONIX em partículas é desenhado aqui {%- endcomment -%}
     <h1 id="tx-hero-title">Limpe e traduza webtoons no seu computador</h1>
     <p class="tx-hero__lead">O Toonix é um aplicativo para computador que tira o texto dos balões com IA,
       traduz e coloca o texto de volta nas páginas. Funciona com capítulos inteiros, de qualquer tamanho.
@@ -117,3 +118,5 @@ permalink: /
   <p class="tx-note">Não há pacote para macOS. Outras opções, requisitos e somas SHA-256 na
     <a href="{{ '/download/' | relative_url }}">página de download</a>.</p>
 </section>
+
+<script src="{{ '/assets/js/universe.js' | relative_url }}" defer></script>

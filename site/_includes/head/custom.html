@@ -4,4 +4,6 @@
 <link rel="apple-touch-icon" href="{{ '/assets/images/icon.png' | relative_url }}">
 <meta name="theme-color" content="#1b1a18">
 <meta name="color-scheme" content="dark">
+<!-- fundo da página inicial ("universe" ou "normal"), definido antes da pintura para não piscar; ver assets/js/universe.js -->
+<script>try{document.documentElement.dataset.txSky=localStorage.getItem("tx-sky")==="normal"?"normal":"universe"}catch(e){document.documentElement.dataset.txSky="universe"}</script>
 <link rel="preload" href="{{ '/assets/fonts/Barlow-400.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>

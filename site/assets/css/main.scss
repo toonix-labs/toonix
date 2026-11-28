@@ -124,6 +124,30 @@ a:focus-visible, button:focus-visible, .btn:focus-visible { outline: 2px solid $
 .tx-band { background: $tx-surface-2; border: 1px solid $tx-line; border-radius: 12px; padding: 1.5rem; }
 .tx-note { font-size: .85rem; color: $tx-muted; }
 
+/* ---------- Fundo "Universo" da página inicial (assets/js/universe.js; modo em <html data-tx-sky>) ---------- */
+.tx-universe { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; display: block; pointer-events: none; }
+.tx-universe-slot { display: none; }
+.tx-sky-toggle { display: none; }                         /* só existe de fato na página inicial */
+.layout--splash .tx-sky-toggle {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: 2.1rem; height: 2.1rem; margin-left: .6rem; padding: 0; border: 1px solid $tx-line; border-radius: 50%;
+  background: transparent; color: $tx-muted; cursor: pointer; transition: color .2s, border-color .2s, background-color .2s;
+  svg { fill: currentColor; }
+  &:hover { color: $tx-text; border-color: $tx-muted; }
+  &[aria-pressed="true"] { color: $tx-link; border-color: rgba($tx-accent, .55); background: rgba($tx-accent, .14); }
+}
+html[data-tx-sky="universe"] .layout--splash {
+  .tx-universe-slot { display: block; height: clamp(96px, 19vw, 230px); max-width: 1000px; margin: -1.25rem auto .25rem; }
+  .tx-hero__mark { display: none; }                      /* o nome em partículas ocupa o lugar do logo */
+  .tx-hero { background: transparent; border-bottom-color: transparent; }
+  .masthead { background: rgba(8, 8, 22, .55); border-bottom-color: rgba(255, 255, 255, .07);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  .greedy-nav { background: transparent; }
+  .tx-band { background: rgba(31, 30, 28, .78); }
+  .tx-steps li { background: rgba(38, 37, 34, .82); }
+  .page__footer { background: rgba(10, 10, 22, .85); }
+}
+
 /* ---------- Downloads ---------- */
 .tx-downloads { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin: 1rem 0 1.5rem; }
 .tx-dl { border: 1px solid $tx-line; border-radius: 10px; padding: 1.1rem 1.2rem; background: $tx-surface; display: flex; flex-direction: column; gap: .4rem; }
