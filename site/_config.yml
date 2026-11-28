@@ -3,7 +3,7 @@
 # Endereço esperado sem domínio próprio: https://toonix-labs.github.io/toonix/
 
 remote_theme: "mmistakes/minimal-mistakes@4.28.1"
-minimal_mistakes_skin: "default"
+minimal_mistakes_skin: "dark"   # site escuro por padrão; as cores da marca ficam em assets/css/main.scss
 
 locale: "pt-BR"
 lang: "pt-BR"

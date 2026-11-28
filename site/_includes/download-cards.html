@@ -9,7 +9,7 @@
     <span class="tx-dl__os">{{ p.os }}</span>
     <span class="tx-dl__name">{{ p.label }}</span>
     <span class="tx-dl__detail">{{ p.detail }}</span>
-    <span class="tx-dl__detail"><code>{{ p.file }}</code> · {{ p.size | divided_by: 1048576 }} MB</span>
+    <span class="tx-dl__detail tx-dl__file"><code>{{ p.file }}</code> <span class="tx-dl__size">{{ p.size | divided_by: 1048576 }} MB</span></span>
     {%- if include.hashes %}
     <span class="tx-sha">SHA-256: <code>{{ p.sha256 }}</code></span>
     {%- endif %}
