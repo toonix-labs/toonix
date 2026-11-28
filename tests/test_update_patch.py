@@ -296,7 +296,10 @@ print(round(time.monotonic() - start, 1), argv)
 
 
 def test_restart_waits_for_the_old_process_to_end():
+    import threading
     sleeper = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(1.5)"])
+    # reap it as soon as it ends: on Linux an unreaped child stays a zombie and still answers kill(pid, 0)
+    threading.Thread(target=sleeper.wait, daemon=True).start()
     out = subprocess.run([sys.executable, "-c", WAITER, str(ROOT / "packaging/launcher.py"), str(sleeper.pid)],
                          capture_output=True, text=True, timeout=60).stdout.split(" ", 1)
     sleeper.wait()
