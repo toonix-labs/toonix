@@ -51,6 +51,8 @@
     .server-dot { width: 7px; height: 7px; border-radius: 50%; background: #7b8175; box-shadow: 0 0 0 3px rgba(123,129,117,.14); }
     .server-pill.online .server-dot { background: var(--color-success); box-shadow: 0 0 0 3px rgba(78,155,105,.16); }
     .server-pill.offline .server-dot { background: var(--coral); box-shadow: 0 0 0 3px rgba(255,116,94,.16); }
+    .server-pill.reconnecting .server-dot { background: var(--color-warning); }
+    .server-pill[data-retry] { cursor: pointer; }
     .top-button { height: 32px; border: 1px solid var(--color-chrome-border); border-radius: 6px; padding: 0 13px; display: inline-flex; align-items: center; gap: 8px; background: transparent; color: var(--color-chrome-text); cursor: pointer; font-size: 11px; font-weight: 650; transition: background-color .14s ease-out, border-color .14s ease-out, color .14s ease-out;   /* D10: no transition: all (DESIGN.md 10) */ }
     .top-button:hover { border-color: var(--color-chrome-muted); background: var(--color-surface-hover); }
     .top-button.primary { background: var(--lime); border-color: var(--lime); color: var(--lime-ink); }
@@ -811,7 +813,40 @@
 
     function clearError() { els.errorCard.classList.remove("show"); }
 
-    async function connectServer() {
+    // Server link states (api.connection): the pill says what is happening; the page and its work stay as they are.
+    function showConnection(state) {
+      const text = { connecting: "Connecting to Toonix…", initializing: "Initializing services…", reconnecting: "Reconnecting…",
+        offline: "Could not connect" }[state];
+      if (!text) return;
+      els.serverPill.className = `server-pill ${state === "offline" ? "offline" : state === "reconnecting" ? "reconnecting" : ""}`;
+      els.serverText.textContent = text;
+      const retry = state === "offline";
+      els.serverPill.title = retry ? "Toonix is not responding. Click to try again." : text;
+      els.serverPill.toggleAttribute("data-retry", retry);
+      if (retry) { els.serverPill.setAttribute("role", "button"); els.serverPill.tabIndex = 0; }
+      else { els.serverPill.removeAttribute("role"); els.serverPill.removeAttribute("tabindex"); }
+    }
+    function retryConnection() { if (api.connection.state === "offline") api.connection.retry(); }
+    els.serverPill.addEventListener("click", retryConnection);
+    els.serverPill.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") { event.preventDefault(); retryConnection(); }
+    });
+    api.connection.addEventListener("change", ({ detail: { state, from } }) => {
+      if (state !== "online") { showConnection(state); return; }
+      if (from === "connecting") return;                   // first contact: connectServer() carries on
+      toast("Connection restored");
+      connectServer();                                     // read-only refresh; nothing that failed is sent again
+    });
+
+    let connecting = null;
+    function connectServer() {                             // one at a time (start-up and every reconnection)
+      connecting ||= connectOnce().finally(() => { connecting = null; });
+      return connecting;
+    }
+    async function connectOnce() {
+      if (api.connection.state === "connecting") showConnection("connecting");
+      if (!(await api.connection.probe())) return;          // "Could not connect" is shown by the change listener
+      showConnection("initializing");
       try {
         const [health, caps] = await Promise.all([api.health(), api.capabilities()]);
         warnIfServerOutdated(health);
@@ -841,6 +876,7 @@
         els.limitsText.textContent = `${state.maxBatchPages ? `Up to ${state.maxBatchPages}` : "Any number of"} pages per chapter · processing stays on this computer.`;
         offerInterruptedResume().catch(() => {});
       } catch (error) {
+        if (error?.code === "network_error") return;       // lost again: the pill already says so
         els.serverPill.className = "server-pill offline";
         els.serverPill.title = error.message;
         els.serverText.textContent = "Server offline";

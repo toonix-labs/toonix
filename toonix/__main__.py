@@ -1,21 +1,16 @@
 """`python -m toonix` or `toonix-server`."""
 from __future__ import annotations
 
-import json
 import os
 import socket
 import sys
 import threading
 import time
-import urllib.request
 
 
-def _toonix_running(url: str) -> bool:
-    try:
-        with urllib.request.urlopen(f"{url}/api/health", timeout=2) as response:
-            return json.load(response).get("status") == "ok"
-    except Exception:
-        return False
+from .instance import server_ready as _toonix_running
+
+OTHER_START_WAIT = 120.0   # a second launch waits this long for the first one to finish starting (models, WebView2)
 
 
 def _port_busy(host: str, port: int) -> bool:
@@ -46,19 +41,49 @@ def main() -> int:
     url = f"http://{browse_host}:{settings.port}"
     open_browser = os.environ.get("TOONIX_OPEN_BROWSER", "").strip().lower() in {"1", "true", "yes", "on"}
 
-    if _port_busy(browse_host, settings.port):
-        if _toonix_running(url):
-            log.info("Toonix is already running at %s", url)
-            if "--window" in sys.argv[1:]:
-                from .desktop import open_window
-                from .paths import user_data_root
-                if open_window(url, user_data_root() / "webview"):
-                    return 0
-                open_browser = True
-            if open_browser:
-                import webbrowser
-                webbrowser.open(url)
+    from .instance import InstanceLock, wait_until_ready
+    lock = InstanceLock(settings.data_dir)
+    if not lock.acquire():                           # another Toonix owns this data folder (maybe still starting)
+        log.info("Another Toonix is starting or running with this data folder; waiting for it at %s", url)
+        started = time.monotonic()
+        if not wait_until_ready(url, OTHER_START_WAIT):
+            log.error("The Toonix that is already open did not answer at %s within %.0f s; not starting a second "
+                      "one on the same data.", url, OTHER_START_WAIT)
+            from .desktop import _tell_user
+            _tell_user("O Toonix já está aberto, mas não respondeu.\n"
+                       "Feche-o (ou reinicie o computador) e abra de novo.")
+            return 1
+        log.info("The open Toonix answered after %.1f s", time.monotonic() - started)
+        return _use_running(url, open_browser, log)
+    try:
+        return _serve(settings, url, browse_host, open_browser, log)
+    finally:
+        lock.release()
+
+
+def _use_running(url: str, open_browser: bool, log) -> int:
+    """This launch is a second click: show the Toonix that is already open instead of starting another one."""
+    from .instance import focus_running
+    if focus_running(url):
+        log.info("Toonix is already running at %s; brought its window to the front", url)
+        return 0
+    log.info("Toonix is already running at %s", url)
+    if "--window" in sys.argv[1:]:                   # it has no window of its own (server or browser mode)
+        from .desktop import open_window
+        from .paths import user_data_root
+        if open_window(url, user_data_root() / "webview"):
             return 0
+        open_browser = True
+    if open_browser:
+        import webbrowser
+        webbrowser.open(url)
+    return 0
+
+
+def _serve(settings, url: str, browse_host: str, open_browser: bool, log) -> int:
+    if _port_busy(browse_host, settings.port):
+        if _toonix_running(url):                     # another data folder or an older Toonix without the lock
+            return _use_running(url, open_browser, log)
         log.error("Port %d is used by another program. Set TOONIX_PORT to a free port (for example in .env).",
                   settings.port)
         return 1

@@ -31,4 +31,12 @@ def setup_logging(settings: Settings) -> None:
         root.addHandler(fh)
     except OSError as exc:  # read-only dir etc: keep running with console only
         root.warning("File logging disabled: %s", exc)
+    # The HTTP server's own messages (bind errors, start, shutdown) went nowhere in the windowed app: same handlers.
+    # Its per-request lines stay off (toonix.api already logs each request).
+    server_log = logging.getLogger("uvicorn")
+    server_log.setLevel(logging.INFO)
+    server_log.propagate = False
+    for handler in root.handlers:
+        server_log.addHandler(handler)
+    logging.getLogger("uvicorn.access").propagate = False
     root._toonix_configured = True  # type: ignore[attr-defined]

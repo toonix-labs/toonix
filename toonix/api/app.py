@@ -232,6 +232,12 @@ def create_app(settings: Settings | None = None, pipeline: CleaningPipeline | No
     def health():
         return {"status": "ok", "version": __version__, "api_level": API_LEVEL}
 
+    @app.post("/api/window/focus")
+    def window_focus():
+        """A second launch of Toonix asks this one to show its window instead of opening another (toonix/instance.py)."""
+        from ..desktop import focus_window, window_pending
+        return {"focused": focus_window(), "pending": window_pending()}
+
     @app.get("/api/capabilities")
     def capabilities():
         return {**pipe.describe(), "limits": {"max_upload_mb": settings.max_upload_mb,

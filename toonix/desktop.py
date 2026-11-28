@@ -22,6 +22,10 @@ import webbrowser
 
 log = logging.getLogger("toonix.desktop")
 WINDOW_TIMEOUT = float(os.environ.get("TOONIX_WINDOW_TIMEOUT") or 90)   # WebView2's first start can be slow
+SERVER_START_TIMEOUT = 120.0   # our own server must be listening before the window opens (slow disk, antivirus)
+SERVER_RESTARTS = 3            # an unexpected server stop with the window open is retried this many times
+_window = None                 # the open window, so a second launch can bring it to the front (focus_window)
+_window_coming = False         # run_window will show a window: a second launch waits for it instead of opening another
 _hard_exit = os._exit          # the GUI thread is stuck, so a normal exit would wait for it forever
 
 
@@ -111,6 +115,28 @@ def _linux_gtk_fixes(window) -> None:
     window.events.closing += _exit_save_on_close(window)
 
 
+def focus_window() -> bool:
+    """Bring this process's window to the front (a second click on the icon). False if there is no window."""
+    window = _window
+    if window is None or not window.events.shown.is_set():
+        return False
+    try:
+        window.restore()                                   # un-minimise
+        window.show()
+        window.on_top = True                               # raise above the other windows, then behave normally
+        window.on_top = False
+        return True
+    except Exception:
+        log.warning("Could not bring the Toonix window to the front.", exc_info=True)
+        return False
+
+
+def window_pending() -> bool:
+    """This process is still opening its window (server ready, window not shown yet)."""
+    window = _window
+    return _window_coming and (window is None or not window.events.shown.is_set())
+
+
 def open_window(url: str, storage_dir, on_failure=None) -> bool:
     """Show Toonix in a native window until the user closes it. False if no window could be opened.
     If the window never appears, `on_failure` runs (stop the server) and the process ends with code 3."""
@@ -122,6 +148,8 @@ def open_window(url: str, storage_dir, on_failure=None) -> bool:
     try:
         webview.settings["ALLOW_DOWNLOADS"] = True        # chapter export, diagnostics report (Ctrl+Shift+L)
         window = webview.create_window("Toonix", url, width=1440, height=900, min_size=(960, 600))
+        global _window
+        _window = window
         _watch(window, on_failure)
         _linux_gtk_fixes(window)
         # Windows: only Edge Chromium (WebView2). The old MSHTML fallback cannot run the editor.
@@ -131,10 +159,13 @@ def open_window(url: str, storage_dir, on_failure=None) -> bool:
         icon = app_root() / "client" / ("icon.ico" if sys.platform == "win32" else "icon.png")
         webview.start(gui=gui, private_mode=False, storage_path=str(storage_dir),   # keeps localStorage
                       icon=str(icon) if icon.is_file() else None)
+        log.info("The Toonix window was closed")
         return True
     except Exception as exc:                               # no WebView2 / GTK / Qt, display missing, ...
         log.error("Desktop window could not start (%s); opening the browser instead.", exc)
         return False
+    finally:
+        _window = None
 
 
 def wait_forever(thread: threading.Thread) -> None:
@@ -142,35 +173,112 @@ def wait_forever(thread: threading.Thread) -> None:
         thread.join(0.5)
 
 
-def run_window(settings, url: str, is_ready) -> int:
-    import uvicorn
+class _Server:
+    """Our uvicorn server in a background thread, restarted (a few times, with growing pauses) if it stops while
+    the window is still open, so the page reconnects instead of staying on "Failed to fetch"."""
 
-    from .api.app import create_app
+    def __init__(self, settings) -> None:
+        self.settings, self.stopping, self.restarts = settings, False, 0
+        self.server = self.thread = None
+        self.done = threading.Event()                      # set once stopped on purpose or after the last restart
+
+    def start(self) -> None:
+        import uvicorn
+
+        from .api.app import create_app
+        self.server = uvicorn.Server(uvicorn.Config(create_app(self.settings), host=self.settings.host,
+                                                    port=self.settings.port, log_config=None))
+        self.thread = threading.Thread(target=self._run, args=(self.server,), daemon=True, name="toonix-server")
+        self.thread.start()
+
+    @staticmethod
+    def _run(server) -> None:
+        try:
+            server.run()
+        except BaseException as exc:                       # uvicorn ends a failed bind with SystemExit
+            if not isinstance(exc, SystemExit):
+                log.exception("The Toonix server crashed")
+
+    def wait_started(self, timeout: float) -> bool:
+        end = time.monotonic() + timeout
+        while time.monotonic() < end and self.thread.is_alive() and not self.server.started:
+            time.sleep(0.1)
+        return bool(self.server.started) and self.thread.is_alive()
+
+    def supervise(self) -> None:
+        def watch():
+            while not self.stopping:
+                self.thread.join(0.5)
+                if self.stopping or self.thread.is_alive():
+                    continue
+                if self.restarts >= SERVER_RESTARTS:
+                    log.error("The Toonix server stopped again; giving up after %d restarts. Close and reopen "
+                              "Toonix.", self.restarts)
+                    self.done.set()
+                    return
+                self.restarts += 1
+                pause = 2 ** (self.restarts - 1)
+                log.error("The Toonix server stopped unexpectedly; restart %d of %d in %d s.",
+                          self.restarts, SERVER_RESTARTS, pause)
+                time.sleep(pause)
+                if self.stopping:
+                    return
+                try:
+                    self.start()
+                    ok = self.wait_started(SERVER_START_TIMEOUT)
+                except Exception:
+                    log.exception("The Toonix server could not be restarted")
+                    ok = False
+                if ok:
+                    log.info("The Toonix server is back (restart %d)", self.restarts)
+                else:
+                    log.error("Restart %d of the Toonix server failed", self.restarts)
+        threading.Thread(target=watch, daemon=True, name="toonix-server-watch").start()
+
+    def stop(self) -> None:
+        self.stopping = True
+        self.done.set()
+        if self.server is not None:
+            self.server.should_exit = True
+        if self.thread is not None:
+            self.thread.join(timeout=15)
+
+
+def run_window(settings, url: str, is_ready) -> int:
     from .paths import user_data_root
 
-    server = uvicorn.Server(uvicorn.Config(create_app(settings), host=settings.host, port=settings.port,
-                                           log_config=None))
-    thread = threading.Thread(target=server.run, daemon=True, name="toonix-server")
-    thread.start()
-    for _ in range(240):
-        if is_ready(url) or not thread.is_alive():
-            break
-        time.sleep(0.25)
-    if not thread.is_alive():
-        log.error("The Toonix server stopped during start-up (see the messages above).")
+    global _window_coming
+    _window_coming = True
+    started = time.monotonic()
+    server = _Server(settings)
+    server.start()
+    # Wait for OUR server to listen: a health answer could come from another program on the port.
+    if not server.wait_started(SERVER_START_TIMEOUT):
+        _window_coming = False
+        alive = server.thread.is_alive()
+        server.stop()
+        if alive:
+            log.error("The Toonix server did not start listening within %.0f s.", SERVER_START_TIMEOUT)
+        else:
+            log.error("The Toonix server stopped during start-up (see the messages above).")
         return 1
-    def stop_server() -> None:
-        server.should_exit = True
-        thread.join(timeout=15)
+    log.info("Toonix server ready at %s after %.1f s (answers: %s)", url, time.monotonic() - started, is_ready(url))
+    server.supervise()
 
     try:
-        if not open_window(url, user_data_root() / "webview", on_failure=stop_server):
+        opened = open_window(url, user_data_root() / "webview", on_failure=server.stop)
+        _window_coming = False
+        if not opened:
             webbrowser.open(url)
             log.warning("Toonix is running at %s. Keep this window open; press Ctrl+C to stop.", url)
-            wait_forever(thread)
+            wait_forever(server.thread)
+            if not server.thread.is_alive():               # stopped by itself: wait while it is being restarted
+                while not server.done.wait(0.5):           # short waits: Ctrl+C still works on Windows
+                    pass
     except KeyboardInterrupt:
         pass
     finally:
-        server.should_exit = True
-        thread.join(timeout=15)
+        _window_coming = False
+        server.stop()
+        log.info("Toonix server stopped")
     return 0

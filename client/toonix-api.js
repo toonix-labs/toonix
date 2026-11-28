@@ -15,9 +15,68 @@ export class ToonixError extends Error {
   }
 }
 
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+/** The link to the local Toonix server, shared by everything that uses one client.
+ *  state: "connecting" (first contact) · "online" · "reconnecting" (contact lost, probing) · "offline" (gave up:
+ *  retry() starts again). Listen with connection.addEventListener("change", e => e.detail.state / e.detail.from).
+ *  Only /api/health is probed, one probe at a time, with growing pauses. A request that failed is NEVER sent again
+ *  from here: saving a project or starting a cleanup twice could duplicate work, so the caller decides. */
+export class ServerConnection extends EventTarget {
+  constructor(base, { attempts = 12, firstDelayMs = 500, maxDelayMs = 8000, fetchImpl = null, wait = sleep } = {}) {
+    super();
+    Object.assign(this, { base, attempts, firstDelayMs, maxDelayMs, wait });
+    this.fetchImpl = fetchImpl || ((...args) => fetch(...args));
+    this.state = "connecting";
+    this._probe = null;
+  }
+
+  _set(state) {
+    if (state === this.state) return;
+    const from = this.state;
+    this.state = state;
+    this.dispatchEvent(new CustomEvent("change", { detail: { state, from } }));
+  }
+
+  /** A request reached the server. */
+  reached() { if (this.state !== "online") this._set("online"); }
+
+  /** A request could not reach the server: probe until it answers (no-op while a probe runs or after giving up). */
+  lost() {
+    if (this.state === "offline") return;
+    if (this.state === "online") this._set("reconnecting");
+    this.probe();
+  }
+
+  /** Wait until the server answers /api/health (true) or `attempts` probes failed (false, state "offline"). */
+  probe() {
+    if (this._probe) return this._probe;
+    this._probe = (async () => {
+      let delay = this.firstDelayMs;
+      for (let i = 0; i < this.attempts; i++) {
+        try {
+          const res = await this.fetchImpl(this.base + "/api/health", { cache: "no-store" });
+          if (res.ok) { this.reached(); return true; }
+        } catch { /* not answering yet */ }
+        if (i < this.attempts - 1) { await this.wait(delay); delay = Math.min(delay * 2, this.maxDelayMs); }
+      }
+      this._set("offline");
+      return false;
+    })().finally(() => { this._probe = null; });
+    return this._probe;
+  }
+
+  /** The user asked to try again after "offline". */
+  retry() {
+    if (this.state === "offline") this._set("reconnecting");
+    return this.probe();
+  }
+}
+
 export class ToonixApi {
-  constructor(baseUrl = "") {
+  constructor(baseUrl = "", { connection = null } = {}) {
     this.base = baseUrl.replace(/\/$/, "");
+    this.connection = connection || new ServerConnection(this.base);
   }
 
   async _json(res) {
@@ -33,12 +92,16 @@ export class ToonixApi {
   }
 
   async _fetch(path, init) {
+    let res;
     try {
-      return await fetch(this.base + path, init);
+      res = await this.connection.fetchImpl(this.base + path, init);
     } catch (err) {  // server down / blocked by CORS / offline
-      throw new ToonixError(`Cannot reach the Toonix server (${err.message}). Is it running?`,
-        { code: "network_error" });
+      if (err?.name !== "AbortError") this.connection.lost();   // a cancelled request says nothing about the server
+      throw new ToonixError("Toonix is not responding right now. It reconnects by itself; your work on this page is kept.",
+        { code: "network_error", details: { cause: String(err?.message || err) } });
     }
+    this.connection.reached();
+    return res;
   }
 
   health() { return this._fetch("/api/health").then(r => this._json(r)); }
