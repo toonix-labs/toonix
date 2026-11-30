@@ -732,6 +732,7 @@
     import { watchLazyImages } from "./modules/lazy-images.js";
     import { createAutopilotPanel } from "./modules/autopilot-panel.js";
     import { createCollapsible } from "./modules/collapsible.js";
+    import { createOnboarding } from "./modules/onboarding.js";
     let workspaces = null;   // assigned once the editor is ready (see "Workspaces" below)
     let appSettings = null;
     let autopilot = null;
@@ -2873,6 +2874,10 @@
       performanceProfiles = caps.device?.profiles || null;
       setPerformance(state.performance, false);
     }).catch(() => {});
+
+    // ---- First run: recommended settings, welcome, guided tutorial, "Learn to use Toonix" (./modules/onboarding.js)
+    createOnboarding({ api, settings: appSettings, workspaces, setPerformance, toast,
+                       onError: (error, title) => setError(error, title) }).start();
 
     // ---- Export as long strips (module: ./modules/stitch-export.js) ---------------------------
     createStitchExport({

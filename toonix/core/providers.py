@@ -511,6 +511,11 @@ def _only_this_model(message: str, provider: str) -> str:
             f"{f' ({detail.group(1)})' if detail else ''}.")
 
 
+# Providers whose model list answers without checking the key (NVIDIA: GET /v1/models gives 200 with a wrong key or none,
+# measured 2026-11-30): listing models proves nothing about the key there, only a translation does.
+PUBLIC_MODEL_LIST = frozenset({"nvidia"})
+
+
 def _test_state(exc: ProviderError) -> str:
     if exc.code == "provider_not_configured":
         return "not_configured"
@@ -793,7 +798,7 @@ class ProviderManager:
 
     def test(self, pid: str, api_key: str | None = None, model: str | None = None, base_url: str | None = None,
              target: str = "pt-BR") -> dict:
-        """Adds `state`: not_configured | invalid_key | unauthorized | connected | model_available |
+        """Adds `state`: not_configured | invalid_key | unauthorized | connected | key_not_checked | model_available |
         model_unavailable | model_incompatible | rate_limited | no_quota | unreachable | temporary_failure | error.
         Failures raise ProviderError with `.state` set."""
         self._clear_unavailable(pid)                 # a fresh test is the way to retry a marked model
@@ -802,7 +807,9 @@ class ProviderManager:
             call = self._call(pid, api_key=api_key, model=model, base_url=base_url, need_model=False)
             if not call.model and call.spec.kind != "gcloud":
                 call.models()                        # key accepted by the provider, no model to try yet
-                return {"ok": True, "state": "connected", "provider": call.spec.label, "model": "", "sample": [],
+                # ...except where the list is public: never say "key accepted" for a key nobody checked
+                state = "key_not_checked" if pid in PUBLIC_MODEL_LIST else "connected"
+                return {"ok": True, "state": state, "provider": call.spec.label, "model": "", "sample": [],
                         "translations": [], "usage": {}, "latency_ms": int((time.perf_counter() - started) * 1000)}
             sample = ["Where is my sword?", "It's broken."]
             result = self._run(call, sample, "en", target, None, None, tag="test")

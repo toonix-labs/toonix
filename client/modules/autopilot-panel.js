@@ -36,6 +36,7 @@ export function createAutopilotPanel({ api, settings, actions, panel, openPage, 
   const button = document.createElement("button");
   button.type = "button";
   button.className = "batch-action primary";
+  button.dataset.tour = "process-chapter";   // highlighted by the guided tutorial (onboarding-content.js)
   button.hidden = true;
   button.textContent = "Process chapter";
   button.title = "AutoPilot: translate, clean, place and letter every page on this computer, then show only the pages that need you";

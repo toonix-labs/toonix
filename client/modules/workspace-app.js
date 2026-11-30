@@ -232,6 +232,7 @@ export function setupWorkspaces({ api, root, insertBefore, settingsButton, store
     plugins: host,
     home,
     tasks,
+    settingsPage,
     get view() { return workspace.view; },
     chapterChanged() { host.chapterChanged(); },
   };

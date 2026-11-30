@@ -35,6 +35,7 @@ from .plugins import register_plugins
 # asks for a server restart instead of failing with obscure errors (e.g. "Install" doing nothing).
 API_LEVEL = 9
 from .app_settings import RuntimeSettings, register_settings
+from .onboarding import OnboardingStore, register_onboarding
 from .ocr_engines import register_ocr_engines
 from .store import register_store
 from .projects import register_projects
@@ -87,6 +88,8 @@ async def _read_limited(upload: UploadFile | None, limit: int) -> bytes | None:
 def create_app(settings: Settings | None = None, pipeline: CleaningPipeline | None = None) -> FastAPI:
     settings = settings or Settings.from_env()
     setup_logging(settings)
+    # Before anything writes to the data folder: "new or existing installation" is read from what is already there.
+    onboarding = OnboardingStore(settings.data_dir)
     pipe = pipeline or build_pipeline(settings)
     jobs = JobManager(pipe, settings)
     batches = BatchManager(pipe, settings)
@@ -381,6 +384,7 @@ def create_app(settings: Settings | None = None, pipeline: CleaningPipeline | No
     regions.reader.set_engine(runtime.get("ocr_engine"))
     regions.ocr_assist_config = lambda: {"provider": runtime.get("ocr_assist_provider"), "model": runtime.get("ocr_assist_model")}
     register_settings(app, runtime, settings_changed)
+    register_onboarding(app, settings, runtime, onboarding, settings_changed)
     register_ocr_engines(app, regions.reader, settings)
     register_diagnostics(app, settings, pipe, batches, runtime)
     register_tasks(app, pipe, batches, jobs, app.state.autopilot)

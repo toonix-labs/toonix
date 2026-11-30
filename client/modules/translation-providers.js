@@ -91,7 +91,7 @@ export function createTranslationProviders({ host, api, settings, toast, onError
   const models = {};           // provider id -> [{id, label, price_in?, price_out?}]
   let router = null;           // {mode, priority, providers: [{id, enabled, eligible, model, price_per_million...}]}
   const conn = {};             // provider id -> last connection state from "Test" (this session)
-  const CONN = { connected: "KEY ACCEPTED", model_available: "CONNECTED", not_configured: "NO KEY", invalid_key: "KEY REFUSED (401)",
+  const CONN = { connected: "KEY ACCEPTED", key_not_checked: "KEY NOT CHECKED YET", model_available: "CONNECTED", not_configured: "NO KEY", invalid_key: "KEY REFUSED (401)",
     unauthorized: "NOT AUTHORIZED (403)", model_unavailable: "MODEL UNAVAILABLE", model_incompatible: "MODEL INCOMPATIBLE",
     rate_limited: "REQUEST LIMIT", no_quota: "NO BALANCE", unreachable: "NO CONNECTION", temporary_failure: "TEMPORARY FAILURE",
     error: "ERROR" };
@@ -336,6 +336,10 @@ export function createTranslationProviders({ host, api, settings, toast, onError
         show(id, "Testing…"); render();
         const r = await api.testTranslationProvider(id, { api_key: body.api_key, model: body.model, base_url: body.base_url,
           target: settings.get("translateTarget") || "pt-BR" });
+        if (r.state === "key_not_checked") {         // NVIDIA lists models without checking the key (providers.py)
+          show(id, `${escapeHtml(r.provider)} checks the key only when it translates. Pick a model (List models) and test again.`);
+          return;
+        }
         if (r.state === "connected") {
           show(id, `Key accepted by ${escapeHtml(r.provider)}, but no model was tried. Pick a model and test again.`);
           return;
@@ -369,7 +373,7 @@ export function createTranslationProviders({ host, api, settings, toast, onError
         model_unavailable: "Model unavailable for this key", temporary_failure: "Temporary failure, try again",
         model_incompatible: "The model answered in a format Toonix cannot read", rate_limited: "Request limit reached, try again shortly",
         no_quota: "No balance or quota left on this key", unreachable: "No connection to the provider" }[error.details?.state];
-      show(id, `${stateText ? `<b>${stateText}.</b> ` : ""}${escapeHtml(error.message)}`, true);
+      show(id, `${stateText ? `<b>${stateText}</b>. ` : ""}${escapeHtml(error.message)}`, true);
       if (!["auth_failed", "quota_exceeded", "rate_limited", "model_not_found", "model_unavailable_for_account", "provider_not_configured", "provider_bad_response", "empty_response"].includes(error.code)) onError(error, p.label);
     } finally {
       button.disabled = false;

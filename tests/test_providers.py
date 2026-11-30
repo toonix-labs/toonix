@@ -516,6 +516,16 @@ def _state(manager, pid="openai", **kw):
         return exc.state
 
 
+def test_nvidia_key_is_never_reported_accepted_without_a_translation(manager, fake):
+    """NVIDIA lists its models without checking the key (200 for a wrong key, measured 2026-11-30): the test without a
+    model must not say "key accepted" (onboarding mission, scenario 10). With a model, a 401 is a refused key."""
+    manager.update("nvidia", {"api_key": KEY})
+    assert _state(manager, "nvidia") == "key_not_checked" and [c["method"] for c in fake.calls] == ["GET"]
+    manager.update("nvidia", {"model": "m"})
+    fake.fail = [(401, {"status": 401, "title": "Unauthorized", "detail": "Invalid JWT serialization"}, {})] * 3
+    assert _state(manager, "nvidia") == "invalid_key"
+
+
 def test_connection_test_states(manager, fake):
     assert _state(manager) == "not_configured"
     manager.update("openai", {"api_key": KEY})

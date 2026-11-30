@@ -280,6 +280,11 @@ export class ToonixApi {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body ?? {}),
     }).then(r => this._json(r));
   }
+  // First run + guided tutorial (toonix/api/onboarding.py)
+  async onboarding() { return (await this._fetch("/api/onboarding").then(r => this._json(r))).onboarding; }
+  async saveOnboarding(body) { return (await this._post("/api/onboarding", body)).onboarding; }
+  onboardingRecommendation() { return this._fetch("/api/onboarding/recommendation").then(r => this._json(r)); }
+  applyRecommendedSettings(mode) { return this._post("/api/onboarding/preconfig", { mode }); }
   projects() { return this._fetch("/api/projects").then(r => this._json(r)).then(d => d.projects); }
   createProject(name) { return this._post("/api/projects", { name }).then(d => d.project); }
   renameProject(id, name) { return this._post(`/api/projects/${id}/rename`, { name }).then(d => d.project); }

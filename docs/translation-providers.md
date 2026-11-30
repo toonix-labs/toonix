@@ -38,6 +38,11 @@ Add a provider: one `ProviderSpec` in `toonix/core/providers.py` (`kind` = opena
   secret store (not the mask), `key_missing: true` marks this case, the router skips the provider (zero requests) and
   says "a chave salva antes não está neste computador", and a call returns `provider_not_configured` with the same
   advice. Nothing in the config is changed: pasting the key again and pressing Save restores it.
+- Test connection without a model: the key is checked by listing the provider's models (`connected` = key accepted).
+  NVIDIA answers that list without checking the key (HTTP 200 for a wrong key or none, measured 2026-11-30), so for
+  NVIDIA the state is `key_not_checked` ("checks the key only when it translates"): pick a model and test again; only
+  a translation proves the key (a wrong key then gives `invalid_key`, 401). List: `PUBLIC_MODEL_LIST` in
+  `toonix/core/providers.py`.
 - Test connection returns `state`: `not_configured`, `invalid_key` (401), `unauthorized` (403), `connected` (key accepted, no model tried),
   `model_available`, `model_unavailable`, `temporary_failure` (429, 5xx, timeout, network). A saved key alone proves nothing.
 

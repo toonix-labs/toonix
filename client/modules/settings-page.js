@@ -330,6 +330,7 @@ export function createSettingsPage({ root, api, settings, performanceSelect, toa
   return {
     open() { page.open(); load(); mt.open(); tp.open(); updates.open(); pluginHost?.showSettings(); },
     close() { page.close(); mt.close(); tp.close(); updates.close(); pluginHost?.hideSettings(); },
+    showCategory,          // the guided tutorial opens a category (onboarding.js)
     element: page.element,
   };
 }

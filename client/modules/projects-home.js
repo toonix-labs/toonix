@@ -68,6 +68,7 @@ export function createProjectsHome({ root, api, session, toast, onError, onBack,
   document.head.append(style);
   const page = createAppPage({ root, id: "home", title: "Projects", subtitle: "Saved automatically", onBack });
   page.body.innerHTML = `
+    <div data-g="learn"></div>
     <div data-g="recover"></div>
     <div data-g="pending"></div>
     <div class="pg-bar">
@@ -281,6 +282,7 @@ export function createProjectsHome({ root, api, session, toast, onError, onBack,
     close: () => page.close(),
     checkRecovery,
     reload: load,
+    learnSlot: page.body.querySelector('[data-g="learn"]'),   // "Learn to use Toonix" (onboarding.js)
     element: page.element,
   };
 }

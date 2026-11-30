@@ -34,7 +34,7 @@ log = logging.getLogger("toonix.mobile")
 COOKIE = "toonix_mobile"
 MAX_FAILURES = 10                      # wrong secrets from one address before it is refused for the session
 ALWAYS_BLOCKED = ("/api/mobile", "/api/diagnostics", "/api/release", "/api/window")
-WRITE_BLOCKED = ("/api/settings", "/api/update", "/api/store", "/api/translate/providers", "/api/translate/router",
+WRITE_BLOCKED = ("/api/settings", "/api/onboarding/preconfig", "/api/update", "/api/store", "/api/translate/providers", "/api/translate/router",
                  "/api/translate/usage", "/api/translate/models", "/api/plugins", "/api/fonts", "/api/ocr/engines")
 
 
