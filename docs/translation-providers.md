@@ -30,6 +30,14 @@ Add a provider: one `ProviderSpec` in `toonix/core/providers.py` (`kind` = opena
   enabled for this account/key. Check that the account has "Public API Endpoints" access at build.nvidia.com, that the key was generated
   there, or pick another model (it may have been retired). The model is then marked unavailable for the session (no more requests,
   `unavailable: true` in the model list) until you save a new key or model, or press Test connection.
+  When another model of the same provider has already answered with this key (local usage history, no extra request),
+  the message says so instead: the key and the account's API access work, and this one model is not served to the
+  account (e.g. NVIDIA lists models whose catalog page is gone). Pick another model.
+- Saved key missing from the secret store: `translate-providers.json` keeps only a mask, so after reinstalling Windows
+  or restoring a backup the mask can survive while the Credential Manager entry is gone. `has_key` reflects the
+  secret store (not the mask), `key_missing: true` marks this case, the router skips the provider (zero requests) and
+  says "a chave salva antes não está neste computador", and a call returns `provider_not_configured` with the same
+  advice. Nothing in the config is changed: pasting the key again and pressing Save restores it.
 - Test connection returns `state`: `not_configured`, `invalid_key` (401), `unauthorized` (403), `connected` (key accepted, no model tried),
   `model_available`, `model_unavailable`, `temporary_failure` (429, 5xx, timeout, network). A saved key alone proves nothing.
 

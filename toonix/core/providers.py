@@ -30,7 +30,7 @@ import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 
-from .secrets import SecretStore, mask
+from .secrets import SecretStore, SecretStoreError, mask
 
 log = logging.getLogger("toonix.providers")
 USER_AGENT = "Toonix/0.1 (local webtoon editor)"
@@ -502,6 +502,15 @@ def _system_prompt(source: str, target: str) -> str:
             "with exactly one entry for every input id.")
 
 
+def _only_this_model(message: str, provider: str) -> str:
+    """model_unavailable_for_account when other models of the provider already answered with this key: then the key
+    and the account's API access work, and the cause is this one model (not served to the account, or retired)."""
+    detail = re.search(r"Choose another model \((.*)\)\.$", message, re.S)
+    return (f"{provider}: this model is not served to this account (other models of this provider answered with this "
+            f"key, so the key and the account's API access work). Choose another model"
+            f"{f' ({detail.group(1)})' if detail else ''}.")
+
+
 def _test_state(exc: ProviderError) -> str:
     if exc.code == "provider_not_configured":
         return "not_configured"
@@ -520,10 +529,17 @@ NO_CANDIDATE = ("Smart AI Router: nenhum provedor ligado tem chave e modelo salv
                 "provedor ligado.")
 
 
-def _missing(spec: "ProviderSpec", cfg: dict) -> str | None:
-    """Why the router skips this provider (PT-BR), or None when it is usable."""
+KEY_NOT_ON_THIS_PC = ("a chave salva antes não está neste computador (reinstalar o Windows apaga as chaves guardadas): "
+                      "cole a chave de novo e clique em Salvar")
+
+
+def _missing(spec: "ProviderSpec", cfg: dict, has_secret: bool = True) -> str | None:
+    """Why the router skips this provider (PT-BR), or None when it is usable. `has_secret`: the key itself is in the
+    secret store (the mask in translate-providers.json survives a Windows reinstall or a backup; the key does not)."""
     if not cfg.get("key_mask"):
         return "sem chave"
+    if not has_secret:
+        return KEY_NOT_ON_THIS_PC
     if cfg.get("enabled", True) is False:
         return "desligado no Gerenciador de IA"
     if not cfg.get("model") and spec.kind != "gcloud":
@@ -568,17 +584,30 @@ class ProviderManager:
     def _secret_name(pid: str) -> str:
         return f"translate/{pid}"
 
+    def _has_secret(self, pid: str, cfg: dict) -> bool:
+        """True when the key itself is in the secret store. A `key_mask` in translate-providers.json alone proves
+        nothing: reinstalling Windows erases the Credential Manager entry, and a restored backup brings the mask back
+        without the key. Nothing is changed here (the mask is kept: pasting the key again restores everything)."""
+        if not cfg.get("key_mask"):
+            return False
+        try:
+            return bool(self.secrets.get(self._secret_name(pid)))
+        except SecretStoreError:
+            return True                      # store unreadable right now: do not claim the key is gone
+
     def public(self) -> dict:
         data = self._load()
         out = []
         for spec in PROVIDERS.values():
             cfg = data["providers"].get(spec.id, {})
+            present = self._has_secret(spec.id, cfg)
             out.append({"id": spec.id, "label": spec.label, "kind": spec.kind, "default_base": spec.default_base,
                         "custom_base": spec.custom_base, "list_models": spec.list_models,
                         "fixed_models": list(spec.fixed_models), "unit": spec.unit, "key_url": spec.key_url, "note": spec.note,
                         "model": cfg.get("model") or "", "base_url": cfg.get("base_url") or "",
                         "price_in": cfg.get("price_in"), "price_out": cfg.get("price_out"),
-                        "has_key": bool(cfg.get("key_mask")), "key_mask": cfg.get("key_mask"),
+                        "has_key": present, "key_mask": cfg.get("key_mask"),
+                        "key_missing": bool(cfg.get("key_mask")) and not present,
                         "enabled": cfg.get("enabled", True) is not False,
                         "default": data["default"] == spec.id})
         return {"providers": out, "default": data["default"], "secret_backend": self.secrets.backend}
@@ -652,6 +681,10 @@ class ProviderManager:
         spec = self._spec(pid)
         cfg = self._load()["providers"].get(pid, {})
         key = (api_key or "").strip() or self.secrets.get(self._secret_name(pid))
+        if not key and cfg.get("key_mask"):          # mask kept, key gone (Windows reinstalled / backup restored)
+            raise ProviderError("provider_not_configured", f"{spec.label}: the key saved earlier is not on this computer "
+                                "(reinstalling Windows erases saved keys). Paste it again in Settings → AI providers and "
+                                "press Save.", spec.label)
         if not key:
             raise ProviderError("provider_not_configured", f"{spec.label}: no API key saved (Settings → AI providers).", spec.label)
         chosen = (model or cfg.get("model") or "").strip()
@@ -813,16 +846,20 @@ class ProviderManager:
         """Providers the router may use, in order: key saved, not switched off, model chosen (gcloud needs none)."""
         data = self._load()
         cfgs = data["providers"]
-        order = [p for p in self._order(data) if _missing(PROVIDERS[p], cfgs.get(p, {})) is None]
+        order = [p for p in self._order(data) if self._why(p, cfgs.get(p, {})) is None]
         if self.router_mode() == "economy":         # cheapest KNOWN price first; unknown prices keep the user's order
             order.sort(key=lambda p: (self._rate(cfgs[p]) is None, self._rate(cfgs[p]) or 0))
         return order
+
+    def _why(self, pid: str, cfg: dict) -> str | None:
+        """_missing() with the real state of the key in the secret store."""
+        return _missing(PROVIDERS[pid], cfg, self._has_secret(pid, cfg) if cfg.get("key_mask") else True)
 
     def _no_candidate(self) -> str:
         """NO_CANDIDATE plus what each provider with a key still lacks (never a key or secret)."""
         cfgs = self._load()["providers"]
         notes = [f"{spec.label}: {why}" for spec in PROVIDERS.values()
-                 if cfgs.get(spec.id, {}).get("key_mask") and (why := _missing(spec, cfgs[spec.id]))]
+                 if cfgs.get(spec.id, {}).get("key_mask") and (why := self._why(spec.id, cfgs[spec.id]))]
         return NO_CANDIDATE + (" Situação: " + "; ".join(notes) + "." if notes else " Nenhuma chave salva ainda.")
 
     def router_public(self) -> dict:
@@ -832,9 +869,11 @@ class ProviderManager:
         rows = []
         for pid in self._order(data):
             cfg, spec = data["providers"].get(pid, {}), PROVIDERS[pid]
-            rows.append({"id": pid, "label": spec.label, "has_key": bool(cfg.get("key_mask")), "model": cfg.get("model") or "",
+            present = self._has_secret(pid, cfg)
+            rows.append({"id": pid, "label": spec.label, "has_key": present, "model": cfg.get("model") or "",
+                         "key_missing": bool(cfg.get("key_mask")) and not present,
                          "enabled": cfg.get("enabled", True) is not False, "eligible": pid in eligible, "unit": spec.unit,
-                         "price_per_million": self._rate(cfg), "missing": _missing(spec, cfg)})
+                         "price_per_million": self._rate(cfg), "missing": self._why(pid, cfg)})
         return {"mode": router.get("mode", "auto"), "priority": [r["id"] for r in rows], "providers": rows,
                 "unavailable": [{"provider": p, "model": m, "code": c} for (p, m), (c, _) in list(self._unavailable.items())]}
 
@@ -948,6 +987,11 @@ class ProviderManager:
             return (input_tokens * listed["in"] + output_tokens * listed["out"]) / 1e6, "provider price list"
         return None, None
 
+    def _worked_with_other_model(self, call: Call) -> bool:
+        """A request to ANOTHER model of this provider has succeeded before (local usage history, no new request)."""
+        return any(e.get("provider_id") == call.spec.id and e.get("ok", True) and e.get("requests")
+                   and e.get("model") and e.get("model") != call.model for e in self.usage.entries())
+
     def _run(self, call: Call, texts: list[str], source: str, target: str, glossary, context_pairs, tag=None, revision=None,
              examples=None) -> dict:
         from .translator import _letters_upper, _sentence_case
@@ -987,6 +1031,8 @@ class ProviderManager:
                                       call.spec.label)
         except ProviderError as exc:
             error = exc
+            if exc.code == "model_unavailable_for_account" and self._worked_with_other_model(call):
+                exc.message = _only_this_model(exc.message, call.spec.label)
             if exc.code in ("model_unavailable_for_account", "model_not_found"):
                 self._unavailable[(call.spec.id, call.model)] = (exc.code, exc.message)
         usage.pop("_blocked_reason", None)

@@ -411,6 +411,98 @@ def test_nvidia_function_id_404_is_model_unavailable_for_account_and_hides_key(m
     assert KEY not in err.value.message and "Public API Endpoints" in err.value.message and "Function id" in err.value.message
 
 
+def _lose_key(manager, pid):
+    """What reinstalling Windows (or restoring a backup) does: the key leaves the secret store, the mask stays."""
+    manager.secrets.delete(manager._secret_name(pid))
+
+
+def test_key_mask_without_the_key_is_reported_and_never_sent(manager, fake):
+    manager.update("nvidia", {"api_key": KEY, "model": "m"})
+    manager.update("openrouter", {"api_key": KEY + "or", "model": "vendor/m"})
+    manager.set_router({"priority": ["nvidia", "openrouter"]})
+    before = json.loads(manager.path.read_text(encoding="utf-8"))
+    _lose_key(manager, "nvidia")
+    nv = next(p for p in manager.public()["providers"] if p["id"] == "nvidia")
+    assert nv["has_key"] is False and nv["key_missing"] is True and nv["key_mask"] == mask(KEY)
+    row = next(r for r in manager.router_public()["providers"] if r["id"] == "nvidia")
+    assert row["eligible"] is False and row["key_missing"] and "não está neste computador" in row["missing"]
+    assert manager.candidates() == ["openrouter"]
+    with pytest.raises(P.ProviderError) as err:                       # manual: clear message, zero requests
+        manager.translate("api:nvidia", ["Hi"], "en", "pt-BR")
+    assert err.value.code == "provider_not_configured" and "not on this computer" in err.value.message and not fake.calls
+    assert _state(manager, "nvidia") == "not_configured"
+    assert json.loads(manager.path.read_text(encoding="utf-8")) == before   # nothing in the config was changed
+    manager.update("nvidia", {"api_key": KEY})                       # pasting the key again restores it
+    assert next(p for p in manager.public()["providers"] if p["id"] == "nvidia")["has_key"] is True
+    assert manager.candidates() == ["nvidia", "openrouter"]
+
+
+def test_unreadable_secret_store_does_not_claim_the_key_is_gone(manager, monkeypatch):
+    manager.update("nvidia", {"api_key": KEY, "model": "m"})
+    def broken(key):
+        raise P.SecretStoreError("locked")
+    monkeypatch.setattr(manager.secrets, "get", broken)
+    assert next(p for p in manager.public()["providers"] if p["id"] == "nvidia")["key_missing"] is False
+
+
+def test_nvidia_wrong_key_is_auth_not_model(manager, fake):
+    manager.update("nvidia", {"api_key": KEY, "model": "m"})
+    fake.fail = [(401, {"title": "Unauthorized", "detail": "Authentication failed"}, {})]
+    with pytest.raises(P.ProviderError) as err:
+        manager.translate("api:nvidia", ["Hi"], "en", "pt-BR")
+    assert err.value.code == "auth_failed" and "model" not in err.value.message.lower().split("(")[0]
+    fake.fail = [(403, {"title": "Forbidden", "detail": "no access"}, {})]
+    assert _state(manager, "nvidia") == "unauthorized"
+
+
+def test_nvidia_function_not_found_names_the_model_when_other_models_worked(manager, fake):
+    manager.update("nvidia", {"api_key": KEY, "model": "m-a"})
+    assert manager.translate("api:nvidia", ["Hi"], "en", "pt-BR")["translations"]          # m-a answers
+    manager.update("nvidia", {"model": "google/gemma-x"})
+    fake.fail = [(404, NVIDIA_404, {})]
+    with pytest.raises(P.ProviderError) as err:
+        manager.translate("api:nvidia", ["Hi"], "en", "pt-BR")
+    msg = err.value.message
+    assert err.value.code == "model_unavailable_for_account" and "not served to this account" in msg
+    assert "key and the account's API access work" in msg and "Function id" in msg and KEY not in msg
+
+
+def test_nvidia_function_not_found_without_history_keeps_the_account_hint(manager, fake):
+    manager.update("nvidia", {"api_key": KEY, "model": "m"})
+    fake.fail = [(404, NVIDIA_404, {})]
+    with pytest.raises(P.ProviderError) as err:
+        manager.translate("api:nvidia", ["Hi"], "en", "pt-BR")
+    assert "Public API Endpoints" in err.value.message and "not served" not in err.value.message
+
+
+def test_router_falls_back_from_unavailable_nvidia_model_to_openrouter(manager, fake):
+    manager.update("nvidia", {"api_key": KEY, "model": "google/gemma-x"})
+    manager.update("openrouter", {"api_key": KEY + "or", "model": "vendor/m"})
+    manager.set_router({"priority": ["nvidia", "openrouter"]})
+    fake.fail = [(404, NVIDIA_404, {})]
+    res = manager.translate("api:auto", ["Hi"], "en", "pt-BR", tag="b1")
+    assert res["translations"][0] and res["provider_id"] == "openrouter"
+    assert res["attempts"] == [{"provider": "nvidia", "code": "model_unavailable_for_account"},
+                               {"provider": "openrouter", "code": "ok"}]
+    sent = len(fake.calls)
+    res = manager.translate("api:auto", ["Bye"], "en", "pt-BR", tag="b2")              # the dead model: zero requests
+    assert res["provider_id"] == "openrouter" and len(fake.calls) == sent + 1 and "nvidia" not in fake.calls[-1]["url"]
+
+
+def test_lost_keys_fall_back_to_the_offline_model_with_zero_api_calls(manager, fake, monkeypatch):
+    from toonix.core import local_mt
+    from toonix.core.translator import Translator
+    monkeypatch.setattr(local_mt, "runtime_available", lambda: (True, ""))
+    manager.update("nvidia", {"api_key": KEY, "model": "m"})
+    manager.update("openrouter", {"api_key": KEY + "or", "model": "vendor/m"})
+    _lose_key(manager, "nvidia")
+    _lose_key(manager, "openrouter")
+    manager.set_router({"mode": "economy"})
+    local = FakeLocal()
+    res = Translator(local=local, external=manager).translate(["Hello"], source="auto", target="pt-BR", engine="api:auto")
+    assert res["translations"] == ["OFF:Hello"] and not fake.calls
+
+
 def test_plain_404_and_end_of_life_stay_model_not_found():
     for status, payload in ((404, {"error": {"message": "The model `x` does not exist"}}),
                             (410, {"title": "Gone", "detail": "The model 'm' has reached its end of life."})):

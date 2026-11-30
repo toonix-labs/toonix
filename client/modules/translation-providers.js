@@ -101,7 +101,7 @@ export function createTranslationProviders({ host, api, settings, toast, onError
     const priceLabel = p.unit === "characters" ? "Your price · US$ per 1M characters (optional)" : "Your price · US$ per 1M input tokens (optional)";
     return `<div class="tp-row" data-p="${p.id}">
       <div class="tp-head"><b>${escapeHtml(p.label)}</b>
-        <span class="tp-chip ${p.has_key ? "ok" : ""}">${p.has_key ? `KEY SAVED · ${escapeHtml(p.key_mask)}` : "NO KEY"}</span>
+        <span class="tp-chip ${p.has_key ? "ok" : ""}">${p.has_key ? `KEY SAVED · ${escapeHtml(p.key_mask)}` : p.key_missing ? "KEY NOT ON THIS COMPUTER · paste it again" : "NO KEY"}</span>
         ${p.default ? '<span class="tp-chip def">DEFAULT</span>' : ""}
         ${p.model ? `<span class="tp-chip">${escapeHtml(p.model)}</span>` : ""}</div>
       <small>${p.unit === "characters" ? "Billed per character." : "Billed per token."} ${escapeHtml(p.note)}
@@ -194,8 +194,8 @@ export function createTranslationProviders({ host, api, settings, toast, onError
     $("[data-tp-router]").innerHTML = router.providers.map((p, i) => `<div class="tp-rt" data-r="${p.id}">
       <label class="tp-name"><input type="checkbox" data-r-on ${p.enabled ? "checked" : ""} ${p.has_key ? "" : "disabled"}
         aria-label="Use ${escapeHtml(p.label)}"> <b>${escapeHtml(p.label)}</b></label>
-      <span class="tp-chip ${p.eligible ? "ok" : ""}">${!p.has_key ? "NO KEY" : !p.enabled ? "OFF" : p.eligible ? `#${router.providers.filter(q => q.eligible).indexOf(p) + 1} IN ROUTER` : "CHOOSE A MODEL"}</span>
-      ${p.missing && p.has_key ? `<span class="ap-note">${escapeHtml(p.missing)}</span>` : ""}
+      <span class="tp-chip ${p.eligible ? "ok" : ""}">${!p.has_key ? (p.key_missing ? "KEY NOT ON THIS COMPUTER" : "NO KEY") : !p.enabled ? "OFF" : p.eligible ? `#${router.providers.filter(q => q.eligible).indexOf(p) + 1} IN ROUTER` : "CHOOSE A MODEL"}</span>
+      ${p.missing && (p.has_key || p.key_missing) ? `<span class="ap-note">${escapeHtml(p.missing)}</span>` : ""}
       ${conn[p.id] ? `<span class="tp-chip ${conn[p.id] === "model_available" || conn[p.id] === "connected" ? "ok" : ""}">${CONN[conn[p.id]] || escapeHtml(conn[p.id])}</span>` : ""}
       <span class="tp-chip">${p.model ? escapeHtml(p.model) : "no model"}</span>
       <span class="tp-chip">${p.price_per_million === null ? "price unknown" : `~US$ ${Number(p.price_per_million).toFixed(2)} / 1M ${p.unit === "characters" ? "chars" : "tokens (in+out)"}`}</span>
